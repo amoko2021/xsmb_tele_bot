@@ -4,6 +4,7 @@ from bot.keyboards import get_start_keyboard, get_results_keyboard
 from bot.database import db
 from bot.config import CHANNEL_ID, WELCOME_BONUS, INVITE_BONUS
 from bot.utils import get_results_v2, get_results_json
+import secrets
 
 from aiogram.filters import CommandObject
 
@@ -39,6 +40,19 @@ async def handle_xsmb(message: Message):
     except Exception:
         # If editing fails (permissions or other), send as a new message
         await message.answer(text=results, parse_mode="HTML")
+
+async def handle_test(message: Message):
+    user_id = message.from_user.id
+    await db.create_user_if_not_exists(user_id)
+    # Nếu đã verify rồi → bỏ qua
+    if await db.is_verified(user_id):
+        return await message.answer("Bạn đã xác thực rồi!")
+    
+    token = secrets.token_hex(16)
+    await db.set_pending_token(user_id, token)
+
+    url = f"https://fe-capcha-production.up.railway.app?uid={user_id}&token={token}"
+    await message.answer(f"🔐 Bạn cần xác thực để sử dụng bot.\n👉 {url}")
 
 
 

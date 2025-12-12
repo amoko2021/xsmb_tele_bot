@@ -83,5 +83,43 @@ class Database:
                 wallet_value, user_id
             )
 
+    async def create_user_if_not_exists(self, user_id: int):
+        async with self.pool.acquire() as conn:
+            await conn.execute("""
+                INSERT INTO verify (user_id)
+                VALUES ($1)
+                ON CONFLICT (user_id) DO NOTHING
+            """, user_id)
+
+    async def set_pending_token(self, user_id: int, token: str):
+        async with self.pool.acquire() as conn:
+            await conn.execute("""
+                UPDATE verify
+                SET pending_token=$2
+                WHERE user_id=$1
+            """, user_id, token)
+
+    async def get_pending_token(self, user_id: int):
+        async with self.pool.acquire() as conn:
+            row = await conn.fetchrow("""
+                SELECT pending_token FROM verify WHERE user_id=$1
+            """, user_id)
+            return row["pending_token"] if row else None
+
+    async def set_verified(self, user_id: int):
+        async with self.pool.acquire() as conn:
+            await conn.execute("""
+                UPDATE verify
+                SET verified=TRUE, pending_token=NULL
+                WHERE user_id=$1
+            """, user_id)
+
+    async def is_verified(self, user_id: int) -> bool:
+        async with self.pool.acquire() as conn:
+            row = await conn.fetchrow("""
+                SELECT verified FROM verify WHERE user_id=$1
+            """, user_id)
+            return row["verified"] if row else False        
+
 
 db = Database()
