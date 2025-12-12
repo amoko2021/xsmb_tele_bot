@@ -1,9 +1,8 @@
 from aiogram.types import Message, LabeledPrice
 from aiogram import F, Router
-from bot.keyboards import get_start_keyboard, get_tower_keyboard, get_invoice_payment_keyboard
+from bot.keyboards import get_start_keyboard
 from bot.database import db
 from bot.config import CHANNEL_ID, WELCOME_BONUS, INVITE_BONUS
-from aiogram.utils.deep_linking import create_start_link, decode_payload
 from aiogram.filters import CommandObject
 
 
