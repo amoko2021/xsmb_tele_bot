@@ -32,3 +32,17 @@ async def get_results_v2():
 
     except Exception as e:
         return f"Lỗi khi lấy dữ liệu: {e}"
+    
+async def get_results_json():
+    results_url = os.getenv("RESULT_URL_V2")
+
+    try:
+        response = requests.get(results_url)
+
+        if response.status_code == 200:
+            data = response.json()
+            return data["results"]
+        else:
+            return {}
+    except Exception as e:
+        return {}
