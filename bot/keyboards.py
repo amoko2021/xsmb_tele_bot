@@ -95,22 +95,42 @@ def get_results_keyboard(results: dict):
     
     for prize, numbers in results.items():
         row_list = []
-        # Add prize name button
-        row_list.append(
-            InlineKeyboardButton(
-                text=prize,
-                callback_data=" ",  # Empty callback to make button display-only
-            )
-        )
+        # # Add prize name button
+        # row_list.append(
+        #     InlineKeyboardButton(
+        #         text=prize,
+        #         callback_data=" ",  # Empty callback to make button display-only
+        #     )
+        # )
         
         # Add each number button
-        for number in numbers:
-            row_list.append(
-                InlineKeyboardButton(
-                    text=number,
-                    callback_data=" ",  # Empty callback to make button display-only
+        if(len(numbers) == 6):
+            for i in range(3):
+                number = numbers[i]
+                row_list.append(
+                    InlineKeyboardButton(
+                        text=number,
+                        callback_data=" ",  # Empty callback to make button display-only
+                    )
                 )
-            )
+            markup.append(row_list)
+            row_list = []
+            for i in range(3,6):
+                number = numbers[i]
+                row_list.append(
+                    InlineKeyboardButton(
+                        text=number,
+                        callback_data=" ",  # Empty callback to make button display-only
+                    )
+                )
+        else:
+            for number in numbers:
+                row_list.append(
+                    InlineKeyboardButton(
+                        text=number,
+                        callback_data=" ",  # Empty callback to make button display-only
+                    )
+                )
         markup.append(row_list)
 
     button = InlineKeyboardBuilder(markup=markup)    
