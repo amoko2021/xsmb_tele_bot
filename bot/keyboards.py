@@ -39,12 +39,62 @@ def get_results_keyboard(results: dict):
         Inline keyboard markup with buttons for each prize and its numbers
     """
     button = InlineKeyboardBuilder()
-    final_list = []
+
+    button2 = InlineKeyboardBuilder(
+        [
+            [InlineKeyboardButton(
+                text="DB",
+                callback_data=" ",  # Empty callback to make button display-only
+            ), InlineKeyboardButton(
+                text="12345",
+                callback_data=" ",  # Empty callback to make button display-only
+            )
+            ],
+            [InlineKeyboardButton(
+                text="G1",
+                callback_data=" ",  # Empty callback to make button display-only
+            ), InlineKeyboardButton(
+                text="12345",
+                callback_data=" ",  # Empty callback to make button display-only
+            )
+            ],
+            [InlineKeyboardButton(
+                text="G2",
+                callback_data=" ",  # Empty callback to make button display-only
+            ), InlineKeyboardButton(
+                text="12345",
+                callback_data=" ",  # Empty callback to make button display-only
+            ),InlineKeyboardButton(
+                text="12345",
+                callback_data=" ",  # Empty callback to make button display-only
+            )
+            ],
+            [InlineKeyboardButton(
+                text="G3",
+                callback_data=" ",  # Empty callback to make button display-only
+            ), InlineKeyboardButton(
+                text="12345",
+                callback_data=" ",  # Empty callback to make button display-only
+            ),InlineKeyboardButton(
+                text="12345",
+                callback_data=" ",  # Empty callback to make button display-only
+            ),InlineKeyboardButton(
+                text="G3",
+                callback_data=" ",  # Empty callback to make button display-only
+            ), InlineKeyboardButton(
+                text="12345",
+                callback_data=" ",  # Empty callback to make button display-only
+            ),InlineKeyboardButton(
+                text="12345",
+                callback_data=" ",  # Empty callback to make button display-only
+            )
+            ],
+        ]
+    )
     
     for prize, numbers in results.items():
-        list_button = []
         # Add prize name button
-        list_button.append(
+        button.add(
             InlineKeyboardButton(
                 text=prize,
                 callback_data=" ",  # Empty callback to make button display-only
@@ -53,16 +103,14 @@ def get_results_keyboard(results: dict):
         
         # Add each number button
         for number in numbers:
-            list_button.append(
+            button.add(
                 InlineKeyboardButton(
                     text=number,
                     callback_data=" ",  # Empty callback to make button display-only
                 )
             )
-        final_list.append(list_button)
         
-        # # Adjust layout: prize + all numbers on same row
-        # button.adjust(1 + len(numbers))
+        # Adjust layout: prize + all numbers on same row
+        button.adjust(1 + len(numbers))
     
-    button.add(final_list)
-    return button.as_markup()
+    return button2.as_markup()
