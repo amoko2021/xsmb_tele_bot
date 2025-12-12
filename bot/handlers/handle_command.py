@@ -51,7 +51,7 @@ async def handle_test(message: Message):
     token = secrets.token_hex(16)
     await db.set_pending_token(user_id, token)
 
-    url = f"{CAPCHA_VERIFY_URL}?uid={user_id}&token={token}"
+    url = f"{CAPCHA_VERIFY_URL}/verify?uid={user_id}&token={token}"
     await message.answer(f"🔐 Bạn cần xác thực để sử dụng bot.\n👉 {url}")
 
 
