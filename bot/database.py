@@ -1,0 +1,87 @@
+import asyncpg
+from typing import Optional, Tuple
+import os
+
+
+class Database:
+    def __init__(self):
+        url = os.getenv("DATABASE_URL")
+
+        # Fix Railway: convert postgres:// → postgresql://
+        if url.startswith("postgres://"):
+            url = url.replace("postgres://", "postgresql://", 1)
+
+        # Fix lỗi xuống dòng
+        self.DATABASE_URL = url.strip()
+
+        self.pool = None
+
+    async def init(self):
+        print("Database Connection")
+        print("Attempting to connect to the database...")
+
+        # 🔥 BẮT BUỘC CHO RAILWAY → SSL REQUIRE
+        self.pool = await asyncpg.create_pool(
+            dsn=self.DATABASE_URL,
+            ssl="require",
+            timeout=10,  # tránh treo vô tận
+        )
+
+        print("Connected to PostgreSQL!")
+        await self.create_tables()
+
+    async def create_tables(self):
+        """Create tables if they don't exist"""
+        async with self.pool.acquire() as conn:
+            await conn.execute("""
+                CREATE TABLE IF NOT EXISTS users (
+                    user_id BIGINT PRIMARY KEY,
+                    balance FLOAT DEFAULT 0,
+                    wallet TEXT DEFAULT '',
+                    join_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+        print("Tables created successfully!")
+
+    async def check_user_exist(self, user_id: int) -> bool:
+        """Check if user exists in database"""
+        async with self.pool.acquire() as conn:
+            result = await conn.fetchval(
+                "SELECT user_id FROM users WHERE user_id = $1",
+                user_id
+            )
+        return result is not None
+
+    async def add_user(self, user_id: int, balance: float = 0, wallet: str = '') -> None:
+        """Insert a new user with optional balance and wallet. If user exists, do nothing."""
+        async with self.pool.acquire() as conn:
+            await conn.execute(
+                """
+                INSERT INTO users (user_id, balance, wallet)
+                VALUES ($1, $2, $3)
+                ON CONFLICT (user_id) DO NOTHING
+                """,
+                user_id, balance, wallet,
+            )
+
+    async def add_balance(self, user_id: int, amount: float) -> None:
+        """Add balance to user account"""
+        # Ensure user exists (creates if missing)
+        await self.add_user(user_id)
+        async with self.pool.acquire() as conn:
+            await conn.execute(
+                """UPDATE users SET balance = balance + $1 WHERE user_id = $2""",
+                amount, user_id
+            )
+    async def update_wallet(self, user_id: int, wallet_value: str) -> None:
+        """Set user's wallet string. Creates user if missing."""
+        # Ensure user exists (creates if missing) and set provided wallet
+        await self.add_user(user_id)
+        async with self.pool.acquire() as conn:
+            await conn.execute(
+                """UPDATE users SET wallet = $1 WHERE user_id = $2""",
+                wallet_value, user_id
+            )
+
+
+db = Database()
