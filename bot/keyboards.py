@@ -39,10 +39,12 @@ def get_results_keyboard(results: dict):
         Inline keyboard markup with buttons for each prize and its numbers
     """
     button = InlineKeyboardBuilder()
+    final_list = []
     
     for prize, numbers in results.items():
+        list_button = []
         # Add prize name button
-        button.add(
+        list_button.append(
             InlineKeyboardButton(
                 text=prize,
                 callback_data=" ",  # Empty callback to make button display-only
@@ -51,14 +53,16 @@ def get_results_keyboard(results: dict):
         
         # Add each number button
         for number in numbers:
-            button.add(
+            list_button.append(
                 InlineKeyboardButton(
                     text=number,
                     callback_data=" ",  # Empty callback to make button display-only
                 )
             )
+        final_list.append(list_button)
         
-        # Adjust layout: prize + all numbers on same row
-        button.adjust(1 + len(numbers))
+        # # Adjust layout: prize + all numbers on same row
+        # button.adjust(1 + len(numbers))
     
+    button.add(final_list)
     return button.as_markup()
