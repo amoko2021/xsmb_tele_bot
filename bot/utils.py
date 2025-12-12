@@ -1,0 +1,34 @@
+import os
+import requests
+
+
+async def get_results_v2():
+    results_url = os.getenv("RESULT_URL_V2")
+
+    try:
+        response = requests.get(results_url)
+
+        if response.status_code == 200:
+            data = response.json()
+            results = data["results"]
+            date = data["time"]
+
+            message = f"📅 <b>Kết quả xổ số ngày {date}</b>\n\n"
+            message += "<pre>\n"
+            message += "┌──────┬───────────────────────────┐\n"
+            message += "│ Giải │ Số trúng                  │\n"
+            message += "├──────┼───────────────────────────┤\n"
+
+            for prize, numbers in results.items():
+                formatted_numbers = ', '.join(number[-2:] for number in numbers)
+                message += f"│ {prize:<4} │ {formatted_numbers:<25} │\n"
+
+            message += "└──────┴───────────────────────────┘\n"
+            message += "</pre>"
+            return message
+
+        else:
+            return "Không thể lấy dữ liệu, vui lòng thử lại sau."
+
+    except Exception as e:
+        return f"Lỗi khi lấy dữ liệu: {e}"

@@ -3,6 +3,8 @@ from aiogram import F, Router
 from bot.keyboards import get_start_keyboard
 from bot.database import db
 from bot.config import CHANNEL_ID, WELCOME_BONUS, INVITE_BONUS
+from bot.utils import get_results_v2
+
 from aiogram.filters import CommandObject
 
 
@@ -17,7 +19,6 @@ async def handle_start(message: Message):
     )
 
 async def handle_xsmb_hom_nay(message: Message):
-    await message.answer(
-        "Kết quả XSMB hôm nay là: ...",
-    )
+    results = await get_results_v2()
+    await message.answer(text=results, parse_mode="HTML")
 
