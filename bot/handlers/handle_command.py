@@ -12,7 +12,7 @@ async def handle_start(message: Message):
     print(f"Invite ID: {int(invite_id)}")
     
     await message.answer(
-        f"Tham gia channel để nhận các thông tin và event nhé <3",
+        "Tham gia channel để nhận các thông tin và event nhé.",
         reply_markup=get_start_keyboard(id=str(invite_id)),
     )
 
