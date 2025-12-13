@@ -5,6 +5,9 @@ from bot.keyboards import get_reply_keyboard
 from aiogram.fsm.context import FSMContext
 from bot.states.wallet_state import ChangeWalletState
 from aiogram import F
+from bot.keyboards import get_guess_number_keyboard
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 
 async def check_channel(callback: CallbackQuery):
@@ -52,3 +55,52 @@ async def receive_wallet(message: Message, state: FSMContext):
     await message.answer("✅ Cập nhật số tài khoản thành công!")
 
     await state.clear()
+
+
+async def change_page(callback: CallbackQuery, state: FSMContext):
+    page = int(callback.data.split("_")[-1])
+    data = await state.get_data()
+
+    await state.update_data(page=page)
+
+    await callback.message.edit_reply_markup(
+        reply_markup=get_guess_number_keyboard(page=page, selected=data.get("selected"))
+    )
+    await callback.answer()
+
+
+async def pick_number(callback: CallbackQuery, state: FSMContext):
+    number = callback.data.split("_")[-1]
+    data = await state.get_data()
+
+    page = data.get("page", 0)
+
+    await state.update_data(selected=number)
+
+    await callback.message.edit_reply_markup(
+        reply_markup=get_guess_number_keyboard(page=page, selected=number)
+    )
+    await callback.answer(f"Đã chọn số {number}")
+
+
+async def confirm_guess(callback: CallbackQuery, state: FSMContext):
+    data = await state.get_data()
+    number = data.get("selected")
+
+    if not number:
+        await callback.answer("⚠️ Vui lòng chọn số trước!", show_alert=True)
+        return
+
+    user_id = callback.from_user.id
+
+    # UTC+7
+    time_guess = datetime.now(timezone.utc)
+
+    await db.insert_minigame(
+        user_id=user_id, guess_number=number, time_guess=time_guess
+    )
+
+    await state.clear()
+
+    await callback.message.edit_text(f"🎉 Bạn đã dự đoán số **{number}** thành công!")
+    await callback.answer()

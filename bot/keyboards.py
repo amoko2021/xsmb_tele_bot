@@ -5,6 +5,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+PAGE_SIZE = 20
+MAX_NUMBER = 100
+
 
 def get_start_keyboard(id: str):
     button = InlineKeyboardBuilder()
@@ -125,20 +128,38 @@ def get_change_wallet_keyboard():
     return button.as_markup()
 
 
-def get_guess_number_keyboard():
-    layout = []
+def get_guess_number_keyboard(page: int = 0, selected: str | None = None):
+    kb = InlineKeyboardBuilder()
 
-    for i in range(10):  # 10 hàng
-        row = []
-        for j in range(10):  # 10 cột
-            number = i * 10 + j  # 0 → 99
-            row.append(
-                InlineKeyboardButton(
-                    text=f"{number:02d}", callback_data=f"guess_{number:02d}"
-                )
-            )
-        layout.append(row)
+    start = page * PAGE_SIZE
+    end = min(start + PAGE_SIZE, MAX_NUMBER)
 
-    kb = InlineKeyboardBuilder(markup=layout)
+    # Nút số
+    for i in range(start, end):
+        num = f"{i:02d}"
+        text = f"✅ {num}" if selected == num else num
 
-    return kb.as_markup(resize_keyboard=True)
+        kb.button(text=text, callback_data=f"guess_pick_{num}")
+
+    kb.adjust(4)
+
+    # Navigation + Confirm
+    nav_row = []
+
+    if page > 0:
+        nav_row.append(
+            InlineKeyboardButton(text="◀ Trước", callback_data=f"guess_page_{page - 1}")
+        )
+
+    nav_row.append(
+        InlineKeyboardButton(text="✔ Xác nhận", callback_data="guess_confirm")
+    )
+
+    if end < MAX_NUMBER:
+        nav_row.append(
+            InlineKeyboardButton(text="Sau ▶", callback_data=f"guess_page_{page + 1}")
+        )
+
+    kb.row(*nav_row)
+
+    return kb.as_markup()

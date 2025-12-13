@@ -7,6 +7,8 @@ from bot.keyboards import (
     get_guess_number_keyboard,
 )
 from bot.utils import get_results_json
+from aiogram.fsm.context import FSMContext
+from bot.states.guess_number_state import GuessState
 
 
 async def handle_text_xsmb_hom_nay(message: Message):
@@ -42,9 +44,10 @@ async def handle_text_account(message: Message):
     )
 
 
-async def handle_text_guess_number(message: Message):
-    user_id = message.from_user.id
+async def handle_text_guess_number(message: Message, state: FSMContext):
+    await state.set_state(GuessState.choosing)
+    await state.update_data(page=0, selected=None)
+
     await message.answer(
-        "🎲 Vui lòng chọn một số bạn dự đoán là 2 số cuối giải đặc biệt ngày hôm nay",
-        reply_markup=get_guess_number_keyboard(),
+        "🎯 Chọn 1 số (00–99):", reply_markup=get_guess_number_keyboard()
     )

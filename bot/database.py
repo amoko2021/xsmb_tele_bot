@@ -161,5 +161,16 @@ class Database:
             )
             return row["verified"] if row else False
 
+    async def insert_minigame(self, user_id: int, guess_number: str, time_guess):
+        await self.pool.execute(
+            """
+            INSERT INTO minigame (user_id, guess_number, time_guess)
+            VALUES ($1, $2, $3)
+            """,
+            user_id,
+            guess_number,
+            time_guess,
+        )
+
 
 db = Database()

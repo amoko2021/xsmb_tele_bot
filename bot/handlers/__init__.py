@@ -1,7 +1,14 @@
 from aiogram import Router, F
 from aiogram.filters import CommandStart, Command
 from .handle_command import handle_start, handle_xsmb_hom_nay, handle_xsmb, handle_test
-from .handle_callback import check_channel, change_wallet, receive_wallet
+from .handle_callback import (
+    check_channel,
+    change_wallet,
+    receive_wallet,
+    change_page,
+    pick_number,
+    confirm_guess,
+)
 from .handle_text import (
     handle_text_xsmb_hom_nay,
     handle_text_account,
@@ -25,6 +32,9 @@ def register_handlers(router: Router):
     # Handle callback
     router.callback_query.register(check_channel, F.data.startswith("check_channel:"))
     router.callback_query.register(change_wallet, F.data == "change_wallet")
+    router.callback_query.register(change_page, F.data.startswith("guess_page_"))
+    router.callback_query.register(pick_number, F.data.startswith("guess_pick_"))
+    router.callback_query.register(confirm_guess, F.data == "guess_confirm")
 
     # Handle input
     router.message.register(receive_wallet, ChangeWalletState.waiting_for_wallet)
