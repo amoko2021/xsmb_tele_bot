@@ -54,7 +54,7 @@ async def handle_text_guess_number(message: Message, state: FSMContext):
         return
 
     # 2️⃣ Check giờ VN (trước 18:00)
-    if await is_guess_time_over():
+    if is_guess_time_over():
         await message.answer(
             "⏰ Đã quá 18:00 hôm nay.\n"
             "🎯 Thời gian dự đoán đã kết thúc, vui lòng quay lại vào ngày mai!"
