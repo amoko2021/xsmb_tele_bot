@@ -105,7 +105,7 @@ def get_capcha_keyboard(link: str):
 def get_reply_keyboard():
     layout = []
 
-    layout.append([KeyboardButton(text="▶ Tài khoản")])
+    layout.append([KeyboardButton(text="Tài khoản")])
     layout.append(
         [KeyboardButton(text="🎯 Xổ số hôm nay"), KeyboardButton(text="🎁Dự đoán XSMB")]
     )
