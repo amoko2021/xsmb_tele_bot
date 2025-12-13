@@ -139,6 +139,6 @@ def get_guess_number_keyboard():
             )
         layout.append(row)
 
-    kb = ReplyKeyboardBuilder(markup=layout)
+    kb = InlineKeyboardBuilder(markup=layout)
 
     return kb.as_markup(resize_keyboard=True)
