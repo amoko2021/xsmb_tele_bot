@@ -47,6 +47,10 @@ async def handle_text_account(message: Message):
 async def handle_text_guess_number(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
+    # Check user verified
+    if not await db.is_verified(user_id):
+        return await message.answer("⚠️ Vui lòng xác thực captcha trước khi dự đoán số.")
+
     # 🔍 Check đã dự đoán hôm nay chưa
     today_guess = await db.get_today_guess(user_id)
 

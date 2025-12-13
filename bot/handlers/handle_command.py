@@ -15,26 +15,43 @@ from aiogram.filters import CommandObject
 
 
 async def handle_start(message: Message):
+    # invite_id = (
+    #     message.text.split()[1]
+    #     if len(message.text.split()) > 1
+    #     else message.from_user.id
+    # )
+    # print(f"Invite ID: {int(invite_id)}")
 
-    invite_id = (
-        message.text.split()[1]
-        if len(message.text.split()) > 1
-        else message.from_user.id
-    )
-    print(f"Invite ID: {int(invite_id)}")
+    # if await db.check_user_exist(message.from_user.id):
+    #     return await message.answer(
+    #         "✅ Update bot...", reply_markup=get_reply_keyboard()
+    #     )
 
-    if await db.check_user_exist(message.from_user.id):
+    # await message.answer(
+    #     "Tham gia channel để nhận các thông tin và event nhé.",
+    #     reply_markup=get_start_keyboard(id=str(invite_id)),
+    # )
+
+    user_id = message.from_user.id
+    await db.create_user_if_not_exists(user_id)
+    await db.add_user(user_id)
+    # Nếu đã verify rồi → bỏ qua
+    if await db.is_verified(user_id):
         return await message.answer(
             "✅ Update bot...", reply_markup=get_reply_keyboard()
         )
 
+    token = secrets.token_hex(16)
+    await db.set_pending_token(user_id, token)
+
+    url = f"{CAPCHA_VERIFY_URL}/verify?uid={user_id}&token={token}"
     await message.answer(
-        "Tham gia channel để nhận các thông tin và event nhé.",
-        reply_markup=get_start_keyboard(id=str(invite_id)),
+        f"🔐 Bạn cần xác thực để sử dụng bot.", reply_markup=get_capcha_keyboard(url)
     )
 
 
 async def handle_xsmb_hom_nay(message: Message):
+
     loading = await message.answer(text="Đang lấy kết quả...")
 
     results = await get_results_v2()
