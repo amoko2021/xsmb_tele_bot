@@ -1,0 +1,36 @@
+from aiogram.types import Message, PreCheckoutQuery
+from bot.database import db
+from bot.config import ADMIN_ID
+from bot.keyboards import get_results_keyboard
+from bot.utils import get_results_json
+
+
+async def handle_text_xsmb_hom_nay(message: Message):
+    loading = await message.answer(text="Đang lấy kết quả...")
+
+    results = await get_results_json()
+
+    try:
+        await loading.edit_text(
+            text="Kết quả XSMB hôm nay",
+            parse_mode="HTML",
+            reply_markup=get_results_keyboard(results),
+        )
+    except Exception:
+        # If editing fails (permissions or other), send as a new message
+        await message.answer(text=results, parse_mode="HTML")
+
+
+async def handle_text_account(message: Message):
+    user_id = message.from_user.id
+    user_data = await db.get_user_data(user_id)
+
+    response = (
+        f"👤 <b>Thông tin tài khoản của bạn:</b>\n\n"
+        f"🆔 <b>User ID:</b> {user_id}\n"
+        f"💰 <b>Số dư:</b> {user_data['balance']} VND\n"
+        f"📥 <b>Ví:</b> {user_data['wallet']}"
+        f"📅 <b>Ngày tham gia:</b> {user_data['join_date']}\n"
+    )
+
+    await message.answer(response, parse_mode="HTML")

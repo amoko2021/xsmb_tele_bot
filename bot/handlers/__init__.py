@@ -2,13 +2,18 @@ from aiogram import Router, F
 from aiogram.filters import CommandStart, Command
 from .handle_command import handle_start, handle_xsmb_hom_nay, handle_xsmb, handle_test
 from .handle_callback import check_channel
+from .handle_text import handle_text_xsmb_hom_nay
+
 
 def register_handlers(router: Router):
-    #Handle command
+    # Handle command
     router.message.register(handle_start, CommandStart())
     router.message.register(handle_xsmb_hom_nay, Command("xsmb_hom_nay"))
     router.message.register(handle_xsmb, Command("xsmb"))
     router.message.register(handle_test, Command("test"))
 
-    #Handle callback
+    # Handle text
+    router.message.register(handle_text_xsmb_hom_nay, F.text == "🎯 Xổ số hôm nay")
+
+    # Handle callback
     router.callback_query.register(check_channel, F.data.startswith("check_channel:"))

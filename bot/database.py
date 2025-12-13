@@ -33,26 +33,45 @@ class Database:
     async def create_tables(self):
         """Create tables if they don't exist"""
         async with self.pool.acquire() as conn:
-            await conn.execute("""
+            await conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS users (
                     user_id BIGINT PRIMARY KEY,
                     balance FLOAT DEFAULT 0,
                     wallet TEXT DEFAULT '',
                     join_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
-            """)
+            """
+            )
         print("Tables created successfully!")
 
     async def check_user_exist(self, user_id: int) -> bool:
         """Check if user exists in database"""
         async with self.pool.acquire() as conn:
             result = await conn.fetchval(
-                "SELECT user_id FROM users WHERE user_id = $1",
-                user_id
+                "SELECT user_id FROM users WHERE user_id = $1", user_id
             )
         return result is not None
 
-    async def add_user(self, user_id: int, balance: float = 0, wallet: str = '') -> None:
+    async def get_user_data(self, user_id: int) -> Optional[dict]:
+        """Retrieve user data as a dictionary"""
+        async with self.pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT user_id, balance, wallet, join_at FROM users WHERE user_id = $1",
+                user_id,
+            )
+        if row:
+            return {
+                "user_id": row["user_id"],
+                "balance": row["balance"],
+                "wallet": row["wallet"],
+                "join_date": row["join_at"].strftime("%Y-%m-%d"),
+            }
+        return None
+
+    async def add_user(
+        self, user_id: int, balance: float = 0, wallet: str = ""
+    ) -> None:
         """Insert a new user with optional balance and wallet. If user exists, do nothing."""
         async with self.pool.acquire() as conn:
             await conn.execute(
@@ -61,7 +80,9 @@ class Database:
                 VALUES ($1, $2, $3)
                 ON CONFLICT (user_id) DO NOTHING
                 """,
-                user_id, balance, wallet,
+                user_id,
+                balance,
+                wallet,
             )
 
     async def add_balance(self, user_id: int, amount: float) -> None:
@@ -71,8 +92,10 @@ class Database:
         async with self.pool.acquire() as conn:
             await conn.execute(
                 """UPDATE users SET balance = balance + $1 WHERE user_id = $2""",
-                amount, user_id
+                amount,
+                user_id,
             )
+
     async def update_wallet(self, user_id: int, wallet_value: str) -> None:
         """Set user's wallet string. Creates user if missing."""
         # Ensure user exists (creates if missing) and set provided wallet
@@ -80,46 +103,63 @@ class Database:
         async with self.pool.acquire() as conn:
             await conn.execute(
                 """UPDATE users SET wallet = $1 WHERE user_id = $2""",
-                wallet_value, user_id
+                wallet_value,
+                user_id,
             )
 
     async def create_user_if_not_exists(self, user_id: int):
         async with self.pool.acquire() as conn:
-            await conn.execute("""
+            await conn.execute(
+                """
                 INSERT INTO verify (user_id)
                 VALUES ($1)
                 ON CONFLICT (user_id) DO NOTHING
-            """, user_id)
+            """,
+                user_id,
+            )
 
     async def set_pending_token(self, user_id: int, token: str):
         async with self.pool.acquire() as conn:
-            await conn.execute("""
+            await conn.execute(
+                """
                 UPDATE verify
                 SET pending_token=$2
                 WHERE user_id=$1
-            """, user_id, token)
+            """,
+                user_id,
+                token,
+            )
 
     async def get_pending_token(self, user_id: int):
         async with self.pool.acquire() as conn:
-            row = await conn.fetchrow("""
+            row = await conn.fetchrow(
+                """
                 SELECT pending_token FROM verify WHERE user_id=$1
-            """, user_id)
+            """,
+                user_id,
+            )
             return row["pending_token"] if row else None
 
     async def set_verified(self, user_id: int):
         async with self.pool.acquire() as conn:
-            await conn.execute("""
+            await conn.execute(
+                """
                 UPDATE verify
                 SET verified=TRUE, pending_token=NULL
                 WHERE user_id=$1
-            """, user_id)
+            """,
+                user_id,
+            )
 
     async def is_verified(self, user_id: int) -> bool:
         async with self.pool.acquire() as conn:
-            row = await conn.fetchrow("""
+            row = await conn.fetchrow(
+                """
                 SELECT verified FROM verify WHERE user_id=$1
-            """, user_id)
-            return row["verified"] if row else False        
+            """,
+                user_id,
+            )
+            return row["verified"] if row else False
 
 
 db = Database()

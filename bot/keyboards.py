@@ -108,4 +108,18 @@ def get_reply_keyboard():
     )
     button = ReplyKeyboardBuilder(markup=layout)
 
+    return button.as_markup(
+        resize_keyboard=True,
+    )
+
+
+def get_change_wallet_keyboard():
+    button = InlineKeyboardBuilder()
+    button.add(
+        InlineKeyboardButton(
+            text="Thay đổi ví nhận thưởng",
+            callback_data="change_wallet",
+        )
+    )
+    button.adjust(1)
     return button.as_markup()
