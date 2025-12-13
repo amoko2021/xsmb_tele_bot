@@ -1,7 +1,11 @@
 from aiogram.types import Message, PreCheckoutQuery
 from bot.database import db
 from bot.config import ADMIN_ID
-from bot.keyboards import get_results_keyboard, get_change_wallet_keyboard
+from bot.keyboards import (
+    get_results_keyboard,
+    get_change_wallet_keyboard,
+    get_guess_number_keyboard,
+)
 from bot.utils import get_results_json
 
 
@@ -29,10 +33,18 @@ async def handle_text_account(message: Message):
         f"👤 <b>Thông tin tài khoản của bạn:</b>\n\n"
         f"🆔 <b>User ID:</b> {user_id}\n"
         f"💰 <b>Số dư:</b> {user_data['balance']} VND\n"
-        f"📥 <b>Ví:</b> {user_data['wallet']}"
+        f"📥 <b>Ví:</b> {user_data['wallet']}\n"
         f"📅 <b>Ngày tham gia:</b> {user_data['join_date']}\n"
     )
 
     await message.answer(
         response, parse_mode="HTML", reply_markup=get_change_wallet_keyboard()
+    )
+
+
+async def handle_text_guess_number(message: Message):
+    user_id = message.from_user.id
+    await message.answer(
+        "🎲 Vui lòng chọn một số bạn dự đoán là 2 số cuối giải đặc biệt ngày hôm nay",
+        reply_markup=get_guess_number_keyboard(),
     )

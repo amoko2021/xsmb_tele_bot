@@ -123,3 +123,22 @@ def get_change_wallet_keyboard():
     )
     button.adjust(1)
     return button.as_markup()
+
+
+def get_guess_number_keyboard():
+    layout = []
+
+    for i in range(10):  # 10 hàng
+        row = []
+        for j in range(10):  # 10 cột
+            number = i * 10 + j  # 0 → 99
+            row.append(
+                InlineKeyboardButton(
+                    text=f"{number:02d}", callback_data=f"guess_{number:02d}"
+                )
+            )
+        layout.append(row)
+
+    kb = ReplyKeyboardBuilder(markup=layout)
+
+    return kb.as_markup(resize_keyboard=True)

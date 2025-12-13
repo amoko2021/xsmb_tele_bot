@@ -2,7 +2,11 @@ from aiogram import Router, F
 from aiogram.filters import CommandStart, Command
 from .handle_command import handle_start, handle_xsmb_hom_nay, handle_xsmb, handle_test
 from .handle_callback import check_channel, change_wallet, receive_wallet
-from .handle_text import handle_text_xsmb_hom_nay, handle_text_account
+from .handle_text import (
+    handle_text_xsmb_hom_nay,
+    handle_text_account,
+    handle_text_guess_number,
+)
 from bot.states.wallet_state import ChangeWalletState
 
 
@@ -16,6 +20,7 @@ def register_handlers(router: Router):
     # Handle text
     router.message.register(handle_text_xsmb_hom_nay, F.text == "🎯 Xổ số hôm nay")
     router.message.register(handle_text_account, F.text == "▶ Tài khoản")
+    router.message.register(handle_text_guess_number, F.text == "🎁Dự đoán XSMB")
 
     # Handle callback
     router.callback_query.register(check_channel, F.data.startswith("check_channel:"))
