@@ -156,7 +156,7 @@ def get_guess_number_keyboard(page: int = 0, selected: str | None = None):
         )
 
     nav_row.append(
-        InlineKeyboardButton(text="✔ Xác nhận", callback_data="guess_confirm")
+        InlineKeyboardButton(text="✅ Xác nhận", callback_data="guess_confirm")
     )
 
     if end < MAX_NUMBER:
