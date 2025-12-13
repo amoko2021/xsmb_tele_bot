@@ -30,7 +30,7 @@ def register_handlers(router: Router):
 
     # Handle text
     router.message.register(handle_text_xsmb_hom_nay, F.text == "🎯 Xổ số hôm nay")
-    router.message.register(handle_text_account, F.text == "▶ Tài khoản")
+    router.message.register(handle_text_account, F.text == "▶️ Tài khoản")
     router.message.register(handle_text_guess_number, F.text == "🎁Dự đoán XSMB")
 
     # Handle callback
