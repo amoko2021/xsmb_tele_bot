@@ -29,3 +29,7 @@ async def check_channel(callback: CallbackQuery):
         )
 
     await callback.answer()  # bắt buộc để đóng "loading animation" trên nút
+
+
+async def change_wallet(callback: CallbackQuery):
+    pass
