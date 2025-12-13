@@ -9,6 +9,7 @@ from bot.keyboards import (
 from bot.utils import get_results_json
 from aiogram.fsm.context import FSMContext
 from bot.states.guess_number_state import GuessState
+from bot.utils import is_guess_time_over
 
 
 async def handle_text_xsmb_hom_nay(message: Message):
@@ -47,23 +48,30 @@ async def handle_text_account(message: Message):
 async def handle_text_guess_number(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
-    # Check user verified
+    # 1️⃣ Check user verified
     if not await db.is_verified(user_id):
-        return await message.answer("⚠️ Vui lòng xác thực captcha trước khi dự đoán số.")
+        await message.answer("⚠️ Vui lòng xác thực captcha trước khi dự đoán số.")
+        return
 
-    # 🔍 Check đã dự đoán hôm nay chưa
-    today_guess = await db.get_today_guess(user_id)
-
-    if today_guess:
-        number = today_guess["guess_number"]
-
+    # 2️⃣ Check giờ VN (trước 18:00)
+    if await is_guess_time_over():
         await message.answer(
-            f"🎯 Hôm nay bạn đã dự đoán số **{number}** rồi.\n"
-            f"⏰ Vui lòng quay lại vào ngày mai!"
+            "⏰ Đã quá 18:00 hôm nay.\n"
+            "🎯 Thời gian dự đoán đã kết thúc, vui lòng quay lại vào ngày mai!"
         )
         return
 
-    # ✅ Chưa dự đoán → cho chọn
+    # 3️⃣ Check đã dự đoán hôm nay chưa
+    today_guess = await db.get_today_guess(user_id)
+    if today_guess:
+        number = today_guess["guess_number"]
+        await message.answer(
+            f"🎯 Hôm nay bạn đã dự đoán số **{number}** rồi.\n"
+            "⏰ Vui lòng quay lại vào ngày mai!"
+        )
+        return
+
+    # 4️⃣ OK → cho chọn số
     await state.set_state(GuessState.choosing)
     await state.update_data(page=0, selected=None)
 

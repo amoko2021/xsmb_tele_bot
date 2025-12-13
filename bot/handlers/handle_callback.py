@@ -8,6 +8,8 @@ from aiogram import F
 from bot.keyboards import get_guess_number_keyboard
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
+from bot.utils import is_guess_time_over
+from asyncpg.exceptions import UniqueViolationError
 
 
 async def check_channel(callback: CallbackQuery):
@@ -84,6 +86,25 @@ async def pick_number(callback: CallbackQuery, state: FSMContext):
 
 
 async def confirm_guess(callback: CallbackQuery, state: FSMContext):
+    # 🔒 Chặn sau 18:00
+    if is_guess_time_over():
+        await callback.answer(
+            "⏰ Đã quá 18:00!\nKhông thể xác nhận dự đoán.", show_alert=True
+        )
+        return
+
+    user_id = callback.from_user.id
+
+    # 🔒 Check đã đoán hôm nay CHƯA (runtime)
+    today_guess = await db.get_today_guess(user_id)
+    if today_guess:
+        await callback.answer("❌ Bạn đã dự đoán hôm nay rồi!", show_alert=True)
+
+        # xoá keyboard cũ để tránh bấm tiếp
+        await callback.message.edit_reply_markup(reply_markup=None)
+        await state.clear()
+        return
+
     data = await state.get_data()
     number = data.get("selected")
 
@@ -91,18 +112,24 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
         await callback.answer("⚠️ Vui lòng chọn số trước!", show_alert=True)
         return
 
-    user_id = callback.from_user.id
-
-    # UTC+7
     time_guess = datetime.now(timezone.utc)
 
-    await db.insert_minigame(
-        user_id=user_id, guess_number=number, time_guess=time_guess
-    )
+    try:
+        await db.insert_minigame(
+            user_id=user_id, guess_number=number, time_guess=time_guess
+        )
+    except UniqueViolationError:
+        # 🔥 chống double-click / double-message
+        await callback.answer("❌ Bạn đã dự đoán hôm nay rồi!", show_alert=True)
+        await callback.message.edit_reply_markup(reply_markup=None)
+        await state.clear()
+        return
 
+    # ✅ Thành công
     await state.clear()
 
     await callback.message.edit_text(
-        f"🎉 Bạn đã dự đoán số **{number}** thành công!\n Bạn sẽ nhận được 10.000 VNĐ khi dự đoán của bạn trùng với kết quả XSMB ngày hôm nay."
+        f"🎉 Bạn đã dự đoán số **{number}** thành công!\n"
+        "💰 Bạn sẽ nhận được 10.000 VNĐ nếu trùng kết quả XSMB hôm nay."
     )
     await callback.answer()

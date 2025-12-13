@@ -1,5 +1,9 @@
 import os
 import requests
+from datetime import datetime, time
+from zoneinfo import ZoneInfo
+
+VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
 async def get_results_v2():
@@ -20,7 +24,7 @@ async def get_results_v2():
             message += "├──────┼───────────────────────────┤\n"
 
             for prize, numbers in results.items():
-                formatted_numbers = ', '.join(number[-2:] for number in numbers)
+                formatted_numbers = ", ".join(number[-2:] for number in numbers)
                 message += f"│ {prize:<4} │ {formatted_numbers:<25} │\n"
 
             message += "└──────┴───────────────────────────┘\n"
@@ -32,7 +36,8 @@ async def get_results_v2():
 
     except Exception as e:
         return f"Lỗi khi lấy dữ liệu: {e}"
-    
+
+
 async def get_results_json():
     results_url = os.getenv("RESULT_URL_V2")
 
@@ -46,3 +51,8 @@ async def get_results_json():
             return {}
     except Exception as e:
         return {}
+
+
+async def is_guess_time_over() -> bool:
+    now_vn = datetime.now(VN_TZ)
+    return now_vn.time() >= time(18, 0)
