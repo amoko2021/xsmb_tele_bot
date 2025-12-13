@@ -172,5 +172,18 @@ class Database:
             time_guess,
         )
 
+    async def get_today_guess(self, user_id: int):
+        return await self.pool.fetchrow(
+            """
+            SELECT guess_number
+            FROM minigame
+            WHERE user_id = $1
+            AND (time_guess AT TIME ZONE 'Asia/Ho_Chi_Minh')::date =
+                (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+            LIMIT 1
+            """,
+            user_id,
+        )
+
 
 db = Database()

@@ -45,6 +45,21 @@ async def handle_text_account(message: Message):
 
 
 async def handle_text_guess_number(message: Message, state: FSMContext):
+    user_id = message.from_user.id
+
+    # 🔍 Check đã dự đoán hôm nay chưa
+    today_guess = await db.get_today_guess(user_id)
+
+    if today_guess:
+        number = today_guess["guess_number"]
+
+        await message.answer(
+            f"🎯 Hôm nay bạn đã dự đoán số **{number}** rồi.\n"
+            f"⏰ Vui lòng quay lại vào ngày mai!"
+        )
+        return
+
+    # ✅ Chưa dự đoán → cho chọn
     await state.set_state(GuessState.choosing)
     await state.update_data(page=0, selected=None)
 
