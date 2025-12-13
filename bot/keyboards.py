@@ -40,58 +40,6 @@ def get_results_keyboard(results: dict):
     """
     
     markup = []
-
-    # button2 = InlineKeyboardBuilder(
-    #     [
-    #         [InlineKeyboardButton(
-    #             text="DB",
-    #             callback_data=" ",  # Empty callback to make button display-only
-    #         ), InlineKeyboardButton(
-    #             text="12345",
-    #             callback_data=" ",  # Empty callback to make button display-only
-    #         )
-    #         ],
-    #         [InlineKeyboardButton(
-    #             text="G1",
-    #             callback_data=" ",  # Empty callback to make button display-only
-    #         ), InlineKeyboardButton(
-    #             text="12345",
-    #             callback_data=" ",  # Empty callback to make button display-only
-    #         )
-    #         ],
-    #         [InlineKeyboardButton(
-    #             text="G2",
-    #             callback_data=" ",  # Empty callback to make button display-only
-    #         ), InlineKeyboardButton(
-    #             text="12345",
-    #             callback_data=" ",  # Empty callback to make button display-only
-    #         ),InlineKeyboardButton(
-    #             text="12345",
-    #             callback_data=" ",  # Empty callback to make button display-only
-    #         )
-    #         ],
-    #         [InlineKeyboardButton(
-    #             text="G3",
-    #             callback_data=" ",  # Empty callback to make button display-only
-    #         ), InlineKeyboardButton(
-    #             text="12345",
-    #             callback_data=" ",  # Empty callback to make button display-only
-    #         ),InlineKeyboardButton(
-    #             text="12345",
-    #             callback_data=" ",  # Empty callback to make button display-only
-    #         ),InlineKeyboardButton(
-    #             text="G3",
-    #             callback_data=" ",  # Empty callback to make button display-only
-    #         ), InlineKeyboardButton(
-    #             text="12345",
-    #             callback_data=" ",  # Empty callback to make button display-only
-    #         ),InlineKeyboardButton(
-    #             text="12345",
-    #             callback_data=" ",  # Empty callback to make button display-only
-    #         )
-    #         ],
-    #     ]
-    # )
     
     for prize, numbers in results.items():
         row_list = []
@@ -110,7 +58,7 @@ def get_results_keyboard(results: dict):
                 row_list.append(
                     InlineKeyboardButton(
                         text=number,
-                        callback_data=" ",  # Empty callback to make button display-only
+                        callback_data=" ",
                     )
                 )
             markup.append(row_list)
@@ -120,7 +68,7 @@ def get_results_keyboard(results: dict):
                 row_list.append(
                     InlineKeyboardButton(
                         text=number,
-                        callback_data=" ",  # Empty callback to make button display-only
+                        callback_data=" ",
                     )
                 )
         else:
@@ -128,11 +76,22 @@ def get_results_keyboard(results: dict):
                 row_list.append(
                     InlineKeyboardButton(
                         text=number,
-                        callback_data=" ",  # Empty callback to make button display-only
+                        callback_data=" ",
                     )
                 )
         markup.append(row_list)
 
     button = InlineKeyboardBuilder(markup=markup)    
     
+    return button.as_markup()
+
+def get_capcha_keyboard(link: str):
+    button = InlineKeyboardBuilder()
+    button.add(
+        InlineKeyboardButton(
+            text="✅Xác thực ngay",
+            url=link,
+        )
+    )
+    button.adjust(1)
     return button.as_markup()

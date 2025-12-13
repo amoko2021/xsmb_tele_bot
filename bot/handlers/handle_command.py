@@ -1,6 +1,6 @@
 from aiogram.types import Message, LabeledPrice
 from aiogram import F, Router
-from bot.keyboards import get_start_keyboard, get_results_keyboard
+from bot.keyboards import get_start_keyboard, get_results_keyboard, get_capcha_keyboard
 from bot.database import db
 from bot.config import CHANNEL_ID, WELCOME_BONUS, INVITE_BONUS, CAPCHA_VERIFY_URL
 from bot.utils import get_results_v2, get_results_json
@@ -52,7 +52,7 @@ async def handle_test(message: Message):
     await db.set_pending_token(user_id, token)
 
     url = f"{CAPCHA_VERIFY_URL}/verify?uid={user_id}&token={token}"
-    await message.answer(f"🔐 Bạn cần xác thực để sử dụng bot.\n👉 {url}")
+    await message.answer(f"🔐 Bạn cần xác thực để sử dụng bot.", reply_markup=get_capcha_keyboard(url))
 
 
 
