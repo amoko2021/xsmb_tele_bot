@@ -4,8 +4,13 @@ from bot.database import db
 from bot.keyboards import get_reply_keyboard
 from aiogram.fsm.context import FSMContext
 from bot.states.wallet_state import ChangeWalletState
+from bot.states.amount_withdraw_state import AmountState
 from aiogram import F
-from bot.keyboards import get_guess_number_keyboard
+from bot.keyboards import (
+    get_guess_number_keyboard,
+    get_confirm_withdraw_keyboard,
+    get_amount_withdraw_keyboard,
+)
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from bot.utils import is_guess_time_over
@@ -132,4 +137,86 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
         f"🎉 Bạn đã dự đoán số **{number}** thành công!\n"
         "💰 Bạn sẽ nhận được 10.000 VNĐ nếu trùng kết quả XSMB hôm nay."
     )
+    await callback.answer()
+
+
+async def withdraw_money(callback: CallbackQuery, state: FSMContext):
+    user_id = callback.from_user.id
+
+    user = await db.get_user_data(user_id)
+
+    if user["wallet"] == "":
+        await callback.answer(
+            "❌ Vui lòng thiết lập số tài khoản trước!", show_alert=True
+        )
+        return
+
+    balance = user["balance"]
+
+    if balance < 10000:
+        await callback.answer(
+            "❌ Số dư tối thiểu để rút là 10.000 VNĐ!", show_alert=True
+        )
+        return
+
+    await state.set_state(AmountState.amount)
+    await state.update_data(select=None)
+
+    await callback.message.answer(
+        f"💸 Vui lòng xác nhận số tiền bạn muốn rút (tối thiểu 10.000 VNĐ):\n"
+        f"Số dư hiện tại: {balance} VNĐ\n"
+        f"-----------\n"
+        f"Ví nhận thưởng: {user['wallet']}\n",
+        reply_markup=get_amount_withdraw_keyboard(),
+    )
+
+    # # Tạo tin nhắn confirm
+    # await callback.message.answer(
+    #     f"💸 Bạn có chắc chắn muốn rút {balance} VNĐ về số tài khoản {user['wallet']} không?\n"
+    #     "Nhấn xác nhận để tiếp tục.\n"
+    #     "Giao dịch có thể mất đến 24 giờ để xử lý.",
+    #     reply_markup=get_confirm_withdraw_keyboard(),
+    # )
+
+    await callback.answer()
+
+
+async def pick_withdraw_amount(callback: CallbackQuery, state: FSMContext):
+    amount = int(callback.data.split("_")[-1])
+
+    await state.update_data(select=amount)
+
+    await callback.message.edit_reply_markup(
+        reply_markup=get_amount_withdraw_keyboard(selected=amount)
+    )
+
+    await callback.answer(f"Đã chọn rút {amount} VNĐ")
+
+
+async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
+    user_id = callback.from_user.id
+    data = await state.get_data()
+    amount = data.get("select")
+
+    if not amount:
+        await callback.answer("⚠️ Vui lòng chọn số tiền trước!", show_alert=True)
+        return
+
+    user = await db.get_user_data(user_id)
+    balance = user["balance"]
+
+    if amount > balance:
+        await callback.answer("❌ Số dư không đủ!", show_alert=True)
+        return
+
+    # Trừ tiền
+    await db.add_balance(user_id, balance - amount)
+
+    await callback.message.edit_text(
+        f"✅ Yêu cầu rút {amount} VNĐ của bạn đã được ghi nhận!\n"
+        "💸 Số tiền sẽ được chuyển đến tài khoản của bạn trong vòng 24 giờ."
+    )
+
+    await state.clear()
+
     await callback.answer()

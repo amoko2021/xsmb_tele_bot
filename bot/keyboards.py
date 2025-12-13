@@ -122,7 +122,11 @@ def get_change_wallet_keyboard():
         InlineKeyboardButton(
             text="Thay đổi ví nhận thưởng",
             callback_data="change_wallet",
-        )
+        ),
+        InlineKeyboardButton(
+            text="Rút tiền",
+            callback_data="withdraw",
+        ),
     )
     button.adjust(1)
     return button.as_markup()
@@ -161,5 +165,20 @@ def get_guess_number_keyboard(page: int = 0, selected: str | None = None):
         )
 
     kb.row(*nav_row)
+
+    return kb.as_markup()
+
+
+def get_amount_withdraw_keyboard(selected: int | None = None):
+    kb = InlineKeyboardBuilder()
+
+    for amt in [10, 20, 50, 100]:
+        kb.button(
+            text=f"✅ {amt}.000 VNĐ" if amt == selected else f"{amt}.000 VNĐ",
+            callback_data=f"withdraw_pick_{amt}",
+        )
+
+    kb.button(text="Xác nhận", callback_data="withdraw_confirm")
+    kb.adjust(2, 2, 1)
 
     return kb.as_markup()

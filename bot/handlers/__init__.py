@@ -8,6 +8,9 @@ from .handle_callback import (
     change_page,
     pick_number,
     confirm_guess,
+    withdraw_money,
+    pick_withdraw_amount,
+    confirm_withdraw,
 )
 from .handle_text import (
     handle_text_xsmb_hom_nay,
@@ -35,6 +38,11 @@ def register_handlers(router: Router):
     router.callback_query.register(change_page, F.data.startswith("guess_page_"))
     router.callback_query.register(pick_number, F.data.startswith("guess_pick_"))
     router.callback_query.register(confirm_guess, F.data == "guess_confirm")
+    router.callback_query.register(withdraw_money, F.data == "withdraw")
+    router.callback_query.register(
+        pick_withdraw_amount, F.data.startswith("withdraw_pick_")
+    )
+    router.callback_query.register(confirm_withdraw, F.data == "withdraw_confirm")
 
     # Handle input
     router.message.register(receive_wallet, ChangeWalletState.waiting_for_wallet)
