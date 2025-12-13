@@ -8,7 +8,6 @@ from bot.states.amount_withdraw_state import AmountState
 from aiogram import F
 from bot.keyboards import (
     get_guess_number_keyboard,
-    get_confirm_withdraw_keyboard,
     get_amount_withdraw_keyboard,
 )
 from datetime import datetime, timezone
