@@ -6,20 +6,20 @@ from bot.keyboards import (
     get_change_wallet_keyboard,
     get_guess_number_keyboard,
 )
-from bot.utils import get_results_json
+from bot.utils import get_results_json, is_guess_time_over, get_date
 from aiogram.fsm.context import FSMContext
 from bot.states.guess_number_state import GuessState
-from bot.utils import is_guess_time_over
 
 
 async def handle_text_xsmb_hom_nay(message: Message):
     loading = await message.answer(text="Đang lấy kết quả...")
 
     results = await get_results_json()
+    date = await get_date()
 
     try:
         await loading.edit_text(
-            text="Kết quả XSMB hôm nay",
+            text=f"Kết quả XSMB ngày {date}:",
             parse_mode="HTML",
             reply_markup=get_results_keyboard(results),
         )

@@ -53,6 +53,21 @@ async def get_results_json():
         return {}
 
 
+async def get_date():
+    results_url = os.getenv("RESULT_URL_V2")
+
+    try:
+        response = requests.get(results_url)
+
+        if response.status_code == 200:
+            data = response.json()
+            return data["time"]
+        else:
+            return ""
+    except Exception as e:
+        return ""
+
+
 def is_guess_time_over() -> bool:
     now_vn = datetime.now(VN_TZ)
     print("DEBUG now_vn =", now_vn, "hour =", now_vn.hour)
