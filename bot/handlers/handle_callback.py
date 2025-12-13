@@ -163,19 +163,11 @@ async def withdraw_money(callback: CallbackQuery, state: FSMContext):
 
     await callback.message.answer(
         f"💸 Vui lòng xác nhận số tiền bạn muốn rút (tối thiểu 10.000 VNĐ):\n"
-        f"Số dư hiện tại: {balance} VNĐ\n"
+        f"▶Số dư hiện tại: {balance} VNĐ\n"
         f"-----------\n"
-        f"Ví nhận thưởng: {user['wallet']}\n",
+        f"🎟Ví nhận thưởng: {user['wallet']}\n",
         reply_markup=get_amount_withdraw_keyboard(),
     )
-
-    # # Tạo tin nhắn confirm
-    # await callback.message.answer(
-    #     f"💸 Bạn có chắc chắn muốn rút {balance} VNĐ về số tài khoản {user['wallet']} không?\n"
-    #     "Nhấn xác nhận để tiếp tục.\n"
-    #     "Giao dịch có thể mất đến 24 giờ để xử lý.",
-    #     reply_markup=get_confirm_withdraw_keyboard(),
-    # )
 
     await callback.answer()
 
@@ -209,10 +201,10 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
         return
 
     # Trừ tiền
-    await db.add_balance(user_id, balance - amount)
+    await db.add_balance(user_id, balance - amount * 1000)
 
     await callback.message.edit_text(
-        f"✅ Yêu cầu rút {amount} VNĐ của bạn đã được ghi nhận!\n"
+        f"✅ Yêu cầu rút {amount}.000 VNĐ của bạn đã được ghi nhận!\n"
         "💸 Số tiền sẽ được chuyển đến tài khoản của bạn trong vòng 24 giờ."
     )
 
