@@ -188,6 +188,7 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
     user_id = callback.from_user.id
     data = await state.get_data()
     amount = data.get("select")
+    user_data = await db.get_user_data(user_id)
 
     if not amount:
         await callback.answer("⚠️ Vui lòng chọn số tiền trước!", show_alert=True)
@@ -238,7 +239,7 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
         f"📢 Yêu cầu rút tiền mới:\n\n"
         f"🆔 User ID: {user_id}\n"
         f"💰 Số tiền: {withdraw_amount:,} VNĐ\n"
-        f"📥 Ví nhận thưởng: {await db.get_wallet(user_id)}\n"
+        f"📥 Ví nhận thưởng: {user_data['wallet']}\n"
         f"⏰ Thời gian: {datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).strftime('%Y-%m-%d %H:%M:%S')}",
         reply_markup=get_admin_confirm_pay_keyboard(user_id),
     )
