@@ -1,7 +1,7 @@
 from aiogram.types import CallbackQuery, Message, LabeledPrice
-from bot.config import CHANNEL_ID
+from bot.config import CHANNEL_ID, ADMIN_ID
 from bot.database import db
-from bot.keyboards import get_reply_keyboard
+from bot.keyboards import get_reply_keyboard, get_admin_confirm_pay_keyboard
 from aiogram.fsm.context import FSMContext
 from bot.states.wallet_state import ChangeWalletState
 from bot.states.amount_withdraw_state import AmountState
@@ -232,5 +232,30 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
         "💸 Tiền sẽ được chuyển trong vòng 24 giờ."
     )
 
+    # send notification to admin
+    await callback.bot.send_message(
+        ADMIN_ID,
+        f"📢 Yêu cầu rút tiền mới:\n\n"
+        f"🆔 User ID: {user_id}\n"
+        f"💰 Số tiền: {withdraw_amount:,} VNĐ\n"
+        f"📥 Ví nhận thưởng: {await db.get_wallet(user_id)}\n"
+        f"⏰ Thời gian: {datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).strftime('%Y-%m-%d %H:%M:%S')}",
+        reply_markup=get_admin_confirm_pay_keyboard(user_id),
+    )
+
     await state.clear()
     await callback.answer("✔️ Thành công")
+
+
+async def admin_withdraw_confirm(callback: CallbackQuery):
+    user_id = int(callback.data.split("_")[-1])
+
+    # # Cập nhật trạng thái yêu cầu rút tiền
+    # await db.mark_withdraw_as_paid(user_id)
+
+    await callback.message.edit_text("✅ Đã xác nhận đã trả tiền cho người dùng.")
+    await callback.bot.send_message(
+        user_id, "💰 Yêu cầu rút tiền của bạn đã được xử lý thành công"
+    )
+
+    await callback.answer("✔️ Đã xác nhận trả tiền")
