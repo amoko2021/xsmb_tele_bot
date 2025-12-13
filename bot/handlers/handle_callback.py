@@ -2,6 +2,9 @@ from aiogram.types import CallbackQuery, Message, LabeledPrice
 from bot.config import CHANNEL_ID
 from bot.database import db
 from bot.keyboards import get_reply_keyboard
+from aiogram.fsm.context import FSMContext
+from bot.states.wallet_state import ChangeWalletState
+from aiogram import F
 
 
 async def check_channel(callback: CallbackQuery):
@@ -31,5 +34,21 @@ async def check_channel(callback: CallbackQuery):
     await callback.answer()  # bắt buộc để đóng "loading animation" trên nút
 
 
-async def change_wallet(callback: CallbackQuery):
-    pass
+async def change_wallet(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()  # đóng loading
+
+    await callback.message.answer("💳 Vui lòng nhập số tài khoản:")
+
+    await state.set_state(ChangeWalletState.waiting_for_wallet)
+
+
+async def receive_wallet(message: Message, state: FSMContext):
+    wallet_number = message.text.strip()
+    user_id = message.from_user.id
+
+    # update database
+    await db.update_wallet(user_id, wallet_number)
+
+    await message.answer("✅ Cập nhật số tài khoản thành công!")
+
+    await state.clear()

@@ -1,8 +1,9 @@
 from aiogram import Router, F
 from aiogram.filters import CommandStart, Command
 from .handle_command import handle_start, handle_xsmb_hom_nay, handle_xsmb, handle_test
-from .handle_callback import check_channel
+from .handle_callback import check_channel, change_wallet, receive_wallet
 from .handle_text import handle_text_xsmb_hom_nay, handle_text_account
+from bot.states.wallet_state import ChangeWalletState
 
 
 def register_handlers(router: Router):
@@ -18,3 +19,7 @@ def register_handlers(router: Router):
 
     # Handle callback
     router.callback_query.register(check_channel, F.data.startswith("check_channel:"))
+    router.callback_query.register(change_wallet, F.data == "change_wallet")
+
+    # Handle input
+    router.message.register(receive_wallet, ChangeWalletState.waiting_for_wallet)

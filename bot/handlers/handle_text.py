@@ -1,7 +1,7 @@
 from aiogram.types import Message, PreCheckoutQuery
 from bot.database import db
 from bot.config import ADMIN_ID
-from bot.keyboards import get_results_keyboard
+from bot.keyboards import get_results_keyboard, get_change_wallet_keyboard
 from bot.utils import get_results_json
 
 
@@ -33,4 +33,6 @@ async def handle_text_account(message: Message):
         f"📅 <b>Ngày tham gia:</b> {user_data['join_date']}\n"
     )
 
-    await message.answer(response, parse_mode="HTML")
+    await message.answer(
+        response, parse_mode="HTML", reply_markup=get_change_wallet_keyboard()
+    )
