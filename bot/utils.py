@@ -53,6 +53,7 @@ async def get_results_json():
         return {}
 
 
-async def is_guess_time_over() -> bool:
+def is_guess_time_over() -> bool:
     now_vn = datetime.now(VN_TZ)
-    return now_vn.time() >= time(18, 0)
+    print("DEBUG now_vn =", now_vn, "hour =", now_vn.hour)
+    return now_vn.hour >= 18
