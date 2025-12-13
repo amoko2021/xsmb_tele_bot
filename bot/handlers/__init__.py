@@ -11,6 +11,7 @@ from .handle_callback import (
     withdraw_money,
     pick_withdraw_amount,
     confirm_withdraw,
+    admin_withdraw_confirm,
 )
 from .handle_text import (
     handle_text_xsmb_hom_nay,
@@ -43,6 +44,9 @@ def register_handlers(router: Router):
         pick_withdraw_amount, F.data.startswith("withdraw_pick_")
     )
     router.callback_query.register(confirm_withdraw, F.data == "withdraw_confirm")
+    router.callback_query.register(
+        admin_withdraw_confirm, F.data.startswith("admin_withdraw_confirm_to_")
+    )
 
     # Handle input
     router.message.register(receive_wallet, ChangeWalletState.waiting_for_wallet)
