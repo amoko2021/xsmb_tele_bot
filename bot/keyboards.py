@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
 def get_start_keyboard(id: str):
     button = InlineKeyboardBuilder()
     button.add(
@@ -25,22 +26,22 @@ def get_start_keyboard(id: str):
 
 def get_results_keyboard(results: dict):
     """Create inline keyboard from lottery results
-    
+
     Each row contains: prize name + all numbers for that prize as buttons
     e.g., Row 1: [ĐB] [52668]
           Row 2: [G1] [63189]
           Row 3: [G2] [48437] [50331]
-    
+
     Args:
         results: dict with prize names as keys and list of numbers as values
                 e.g., {"ĐB": ["52668"], "G1": ["63189"], "G2": ["48437", "50331"], ...}
-    
+
     Returns:
         Inline keyboard markup with buttons for each prize and its numbers
     """
-    
+
     markup = []
-    
+
     for prize, numbers in results.items():
         row_list = []
         # # Add prize name button
@@ -50,9 +51,9 @@ def get_results_keyboard(results: dict):
         #         callback_data=" ",  # Empty callback to make button display-only
         #     )
         # )
-        
+
         # Add each number button
-        if(len(numbers) == 6):
+        if len(numbers) == 6:
             for i in range(3):
                 number = numbers[i]
                 row_list.append(
@@ -63,7 +64,7 @@ def get_results_keyboard(results: dict):
                 )
             markup.append(row_list)
             row_list = []
-            for i in range(3,6):
+            for i in range(3, 6):
                 number = numbers[i]
                 row_list.append(
                     InlineKeyboardButton(
@@ -81,9 +82,10 @@ def get_results_keyboard(results: dict):
                 )
         markup.append(row_list)
 
-    button = InlineKeyboardBuilder(markup=markup)    
-    
+    button = InlineKeyboardBuilder(markup=markup)
+
     return button.as_markup()
+
 
 def get_capcha_keyboard(link: str):
     button = InlineKeyboardBuilder()
@@ -94,4 +96,16 @@ def get_capcha_keyboard(link: str):
         )
     )
     button.adjust(1)
+    return button.as_markup()
+
+
+def get_reply_keyboard():
+    layout = []
+
+    layout.append([KeyboardButton(text="▶ Tài khoản")])
+    layout.append(
+        [KeyboardButton(text="🎯 Xổ số hôm nay"), KeyboardButton(text="🎁Dự đoán XSMB")]
+    )
+    button = ReplyKeyboardBuilder(markup=layout)
+
     return button.as_markup()
