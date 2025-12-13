@@ -24,7 +24,9 @@ async def handle_start(message: Message):
     print(f"Invite ID: {int(invite_id)}")
 
     if await db.check_user_exist(message.from_user.id):
-        return await message.answer("✅ Update bot...", reply_markup=get_reply_keyboard)
+        return await message.answer(
+            "✅ Update bot...", reply_markup=get_reply_keyboard()
+        )
 
     await message.answer(
         "Tham gia channel để nhận các thông tin và event nhé.",
