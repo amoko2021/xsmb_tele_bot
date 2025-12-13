@@ -193,21 +193,44 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
         await callback.answer("⚠️ Vui lòng chọn số tiền trước!", show_alert=True)
         return
 
-    user = await db.get_user_data(user_id)
-    balance = user["balance"]
+    withdraw_amount = amount * 1000
 
-    if amount > balance:
-        await callback.answer("❌ Số dư không đủ!", show_alert=True)
-        return
+    async with db.pool.acquire() as conn:
+        async with conn.transaction():
 
-    # Trừ tiền
-    await db.add_balance(user_id, balance - amount * 1000)
+            # 🔒 trừ tiền atomic
+            success = await conn.execute(
+                """
+                UPDATE users
+                SET balance = balance - $1
+                WHERE user_id = $2
+                  AND balance >= $1
+                """,
+                withdraw_amount,
+                user_id,
+            )
 
+            if not success.endswith("1"):
+                await callback.answer(
+                    "❌ Yêu cầu đã được xử lý hoặc số dư không đủ!", show_alert=True
+                )
+                return
+
+            # 📝 lưu request
+            await conn.execute(
+                """
+                INSERT INTO withdraw_requests (user_id, amount)
+                VALUES ($1, $2)
+                """,
+                user_id,
+                withdraw_amount,
+            )
+
+    # ✅ UI
     await callback.message.edit_text(
-        f"✅ Yêu cầu rút {amount}.000 VNĐ của bạn đã được ghi nhận!\n"
-        "💸 Số tiền sẽ được chuyển đến tài khoản của bạn trong vòng 24 giờ."
+        f"✅ Yêu cầu rút {withdraw_amount:,} VNĐ đã được ghi nhận!\n"
+        "💸 Tiền sẽ được chuyển trong vòng 24 giờ."
     )
 
     await state.clear()
-
-    await callback.answer()
+    await callback.answer("✔️ Thành công")
