@@ -70,5 +70,4 @@ async def get_date():
 
 def is_guess_time_over() -> bool:
     now_vn = datetime.now(VN_TZ)
-    print("DEBUG now_vn =", now_vn, "hour =", now_vn.hour)
     return now_vn.hour >= 18
