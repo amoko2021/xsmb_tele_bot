@@ -69,6 +69,10 @@ class Database:
             }
         return None
 
+    async def get_total_users(self) -> int:
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval("SELECT COUNT(*) FROM users")
+
     async def add_user(
         self, user_id: int, balance: float = 0, wallet: str = ""
     ) -> None:
@@ -184,6 +188,42 @@ class Database:
             """,
             user_id,
         )
+
+    async def mark_user_active_today(self, user_id: int):
+        async with self.pool.acquire() as conn:
+            await conn.execute(
+                """
+                INSERT INTO user_activity (user_id, active_date)
+                VALUES (
+                    $1,
+                    (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+                )
+                ON CONFLICT (user_id, active_date) DO NOTHING
+                """,
+                user_id,
+            )
+
+    async def get_today_active_users(self) -> int:
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval(
+                """
+                SELECT COUNT(*)
+                FROM user_activity
+                WHERE active_date = (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+                """
+            )
+
+    # Lấy active theo ngày bất kỳ
+    async def get_active_users_by_date(self, date_str: str) -> int:
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval(
+                """
+                SELECT COUNT(*)
+                FROM user_activity
+                WHERE active_date = $1::date
+                """,
+                date_str,
+            )
 
 
 db = Database()

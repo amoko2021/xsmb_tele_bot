@@ -1,6 +1,7 @@
 from aiogram import Router, F
 from aiogram.filters import CommandStart, Command
-from .handle_command import handle_start, handle_xsmb_hom_nay, handle_xsmb, handle_test
+from .handle_command import handle_start, handle_xsmb_hom_nay, handle_xsmb
+from .handle_command_admin import handle_admin_stats
 from .handle_callback import (
     check_channel,
     change_wallet,
@@ -26,7 +27,9 @@ def register_handlers(router: Router):
     router.message.register(handle_start, CommandStart())
     router.message.register(handle_xsmb_hom_nay, Command("xsmb_hom_nay"))
     router.message.register(handle_xsmb, Command("xsmb"))
-    router.message.register(handle_test, Command("test"))
+    # router.message.register(handle_test, Command("test"))
+    router.message.register(handle_text_guess_number, Command("dudoan"))
+    router.message.register(handle_admin_stats, Command("stats"))
 
     # Handle text
     router.message.register(handle_text_xsmb_hom_nay, F.text == "🎯 Xổ số hôm nay")

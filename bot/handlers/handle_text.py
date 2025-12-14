@@ -12,6 +12,8 @@ from bot.states.guess_number_state import GuessState
 
 
 async def handle_text_xsmb_hom_nay(message: Message):
+    await db.mark_user_active_today(message.from_user.id)
+
     loading = await message.answer(text="Đang lấy kết quả...")
 
     results = await get_results_json()
@@ -29,6 +31,8 @@ async def handle_text_xsmb_hom_nay(message: Message):
 
 
 async def handle_text_account(message: Message):
+    await db.mark_user_active_today(message.from_user.id)
+
     user_id = message.from_user.id
     user_data = await db.get_user_data(user_id)
 
@@ -46,6 +50,8 @@ async def handle_text_account(message: Message):
 
 
 async def handle_text_guess_number(message: Message, state: FSMContext):
+    await db.mark_user_active_today(message.from_user.id)
+
     user_id = message.from_user.id
 
     # 1️⃣ Check user verified

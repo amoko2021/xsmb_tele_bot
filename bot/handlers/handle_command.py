@@ -33,6 +33,7 @@ async def handle_start(message: Message):
     # )
 
     user_id = message.from_user.id
+    await db.mark_user_active_today(user_id)
     await db.create_user_if_not_exists(user_id)
     await db.add_user(user_id)
     # Nếu đã verify rồi → bỏ qua
@@ -51,6 +52,7 @@ async def handle_start(message: Message):
 
 
 async def handle_xsmb_hom_nay(message: Message):
+    await db.mark_user_active_today(message.from_user.id)
 
     loading = await message.answer(text="Đang lấy kết quả...")
 
@@ -64,6 +66,8 @@ async def handle_xsmb_hom_nay(message: Message):
 
 
 async def handle_xsmb(message: Message):
+    await db.mark_user_active_today(message.from_user.id)
+
     loading = await message.answer(text="Đang lấy kết quả...")
 
     results = await get_results_json()
