@@ -103,8 +103,8 @@ async def handle_invite(message: Message):
 
     user_id = message.from_user.id
     await message.answer(
-        f"🤝 Mời bạn bè tham gia bot để cả hai cùng nhận thưởng!\n"
-        f"➡️ Link mời: https://t.me/{BOT_LINK}?start={user_id}\n",
-        parse_mode = "MarkdownV2"
-        )
+    f"🤝 <b>Mời bạn bè tham gia bot để cả hai cùng nhận thưởng!</b>\n"
+    f"➡️ <a href='https://t.me/{BOT_LINK}?start={user_id}'>Link mời của bạn</a>",
+    parse_mode="HTML"
+    )   
     
