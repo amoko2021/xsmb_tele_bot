@@ -15,11 +15,11 @@ from aiogram.filters import CommandObject
 
 
 async def handle_start(message: Message):
-    # invite_id = (
-    #     message.text.split()[1]
-    #     if len(message.text.split()) > 1
-    #     else message.from_user.id
-    # )
+    invite_id = (
+        message.text.split()[1]
+        if len(message.text.split()) > 1
+        else message.from_user.id
+    )
     # print(f"Invite ID: {int(invite_id)}")
 
     # if await db.check_user_exist(message.from_user.id):
@@ -45,7 +45,7 @@ async def handle_start(message: Message):
     token = secrets.token_hex(16)
     await db.set_pending_token(user_id, token)
 
-    url = f"{CAPCHA_VERIFY_URL}/verify?uid={user_id}&token={token}"
+    url = f"{CAPCHA_VERIFY_URL}/verify?uid={user_id}&token={token}&invite_id={invite_id}"
     await message.answer(
         f"🔐 Bạn cần xác thực để sử dụng bot.", reply_markup=get_capcha_keyboard(url)
     )
