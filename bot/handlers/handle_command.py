@@ -7,7 +7,7 @@ from bot.keyboards import (
     get_reply_keyboard,
 )
 from bot.database import db
-from bot.config import CHANNEL_ID, WELCOME_BONUS, INVITE_BONUS, CAPCHA_VERIFY_URL
+from bot.config import CHANNEL_ID, WELCOME_BONUS, INVITE_BONUS, CAPCHA_VERIFY_URL, BOT_LINK
 from bot.utils import get_results_v2, get_results_json
 import secrets
 
@@ -97,3 +97,14 @@ async def handle_test(message: Message):
     await message.answer(
         f"🔐 Bạn cần xác thực để sử dụng bot.", reply_markup=get_capcha_keyboard(url)
     )
+
+async def handle_invite(message: Message):
+    await db.mark_user_active_today(message.from_user.id)
+
+    user_id = message.from_user.id
+    await message.answer(
+        f"🤝 Mời bạn bè tham gia bot để cả hai cùng nhận thưởng!\n"
+        f"➡️ Link mời: https://t.me/{BOT_LINK}?start={user_id}\n",
+        parse_mode = "MarkdownV2"
+        )
+    
