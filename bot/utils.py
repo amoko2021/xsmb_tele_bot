@@ -2,6 +2,7 @@ import os
 import requests
 from datetime import datetime, time
 from zoneinfo import ZoneInfo
+import aiohttp
 
 VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
 
@@ -37,18 +38,19 @@ async def get_results_v2():
     except Exception as e:
         return f"Lỗi khi lấy dữ liệu: {e}"
 
-
 async def get_results_json():
     results_url = os.getenv("RESULT_URL_V2")
 
-    try:
-        response = requests.get(results_url)
+    if not results_url:
+        return {}
 
-        if response.status_code == 200:
-            data = response.json()
-            return data["results"]
-        else:
-            return {}
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(results_url, timeout=10) as resp:
+                if resp.status != 200:
+                    return {}
+                data = await resp.json()
+                return data.get("results", {})
     except Exception as e:
         return {}
 
@@ -56,15 +58,17 @@ async def get_results_json():
 async def get_date():
     results_url = os.getenv("RESULT_URL_V2")
 
-    try:
-        response = requests.get(results_url)
+    if not results_url:
+        return ""
 
-        if response.status_code == 200:
-            data = response.json()
-            return data["time"]
-        else:
-            return ""
-    except Exception as e:
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(results_url, timeout=10) as resp:
+                if resp.status != 200:
+                    return ""
+                data = await resp.json()
+                return data.get("time", "")
+    except Exception:
         return ""
 
 
