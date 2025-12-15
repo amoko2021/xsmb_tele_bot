@@ -8,7 +8,8 @@ from bot.keyboards import (
 )
 from bot.database import db
 from bot.config import CHANNEL_ID, WELCOME_BONUS, INVITE_BONUS, CAPCHA_VERIFY_URL, BOT_LINK
-from bot.utils import get_results_v2, get_results_json
+from bot.utils import get_xsmb_data
+
 import secrets
 
 from aiogram.filters import CommandObject
@@ -51,30 +52,16 @@ async def handle_start(message: Message):
     )
 
 
-async def handle_xsmb_hom_nay(message: Message):
-    await db.mark_user_active_today(message.from_user.id)
-
-    loading = await message.answer(text="Đang lấy kết quả...")
-
-    results = await get_results_v2()
-
-    try:
-        await loading.edit_text(text=results, parse_mode="HTML")
-    except Exception:
-        # If editing fails (permissions or other), send as a new message
-        await message.answer(text=results, parse_mode="HTML")
-
-
 async def handle_xsmb(message: Message):
     await db.mark_user_active_today(message.from_user.id)
 
     loading = await message.answer(text="Đang lấy kết quả...")
 
-    results = await get_results_json()
+    results, date = await get_xsmb_data()
 
     try:
         await loading.edit_text(
-            text="Kết quả XSMB hôm nay",
+            text=f"Kết quả XSMB ngày {date}:",
             parse_mode="HTML",
             reply_markup=get_results_keyboard(results),
         )
