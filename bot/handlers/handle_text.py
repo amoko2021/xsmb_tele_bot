@@ -6,7 +6,7 @@ from bot.keyboards import (
     get_change_wallet_keyboard,
     get_guess_number_keyboard,
 )
-from bot.utils import get_results_json, is_guess_time_over, get_date
+from bot.utils import is_guess_time_over, get_xsmb_data
 from aiogram.fsm.context import FSMContext
 from bot.states.guess_number_state import GuessState
 
@@ -16,8 +16,7 @@ async def handle_text_xsmb_hom_nay(message: Message):
 
     loading = await message.answer(text="Đang lấy kết quả...")
 
-    results = await get_results_json()
-    date = await get_date()
+    results, date = await get_xsmb_data()
 
     try:
         await loading.edit_text(

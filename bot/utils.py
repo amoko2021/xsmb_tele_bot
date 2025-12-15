@@ -38,38 +38,18 @@ async def get_results_v2():
     except Exception as e:
         return f"Lỗi khi lấy dữ liệu: {e}"
 
-async def get_results_json():
+async def get_xsmb_data():
     results_url = os.getenv("RESULT_URL_V2")
-
-    if not results_url:
-        return {}
 
     try:
         async with aiohttp.ClientSession() as session:
             async with session.get(results_url, timeout=10) as resp:
                 if resp.status != 200:
-                    return {}
+                    return {}, ""
                 data = await resp.json()
-                return data.get("results", {})
-    except Exception as e:
-        return {}
-
-
-async def get_date():
-    results_url = os.getenv("RESULT_URL_V2")
-
-    if not results_url:
-        return ""
-
-    try:
-        async with aiohttp.ClientSession() as session:
-            async with session.get(results_url, timeout=10) as resp:
-                if resp.status != 200:
-                    return ""
-                data = await resp.json()
-                return data.get("time", "")
+                return data.get("results", {}), data.get("time", "")
     except Exception:
-        return ""
+        return {}, ""
 
 
 def is_guess_time_over() -> bool:
