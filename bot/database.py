@@ -31,30 +31,27 @@ class Database:
         await self.create_tables()
 
     async def create_tables(self):
-        """Create tables if they don't exist"""
         async with self.pool.acquire() as conn:
-            await conn.execute(
-                """
+            await conn.execute("""
                 CREATE TABLE IF NOT EXISTS users (
                     user_id BIGINT PRIMARY KEY,
                     balance FLOAT DEFAULT 0,
                     wallet TEXT DEFAULT '',
-                    join_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                )
-            """
-            )
-            await conn.execute(
-                """
+                    join_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+            """)
+
+            await conn.execute("""
                 CREATE TABLE IF NOT EXISTS invites (
                     id SERIAL PRIMARY KEY,
                     invited_user_id BIGINT UNIQUE NOT NULL,
                     inviter_user_id BIGINT NOT NULL,
                     rewarded BOOLEAN DEFAULT FALSE,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                )
-            """
-            )
-        print("Tables created successfully!")
+                );
+            """)
+
+        print("Tables checked & created successfully!")
 
     async def check_user_exist(self, user_id: int) -> bool:
         """Check if user exists in database"""
