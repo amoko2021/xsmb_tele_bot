@@ -96,6 +96,13 @@ class Database:
                 balance,
                 wallet,
             )
+         
+    async def get_all_user_ids(self):
+        async with self.pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT user_id FROM users"
+            )
+            return [row["user_id"] for row in rows]            
 
     async def add_balance(self, user_id: int, amount: float) -> None:
         """Add balance to user account"""

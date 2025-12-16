@@ -20,6 +20,7 @@ from .handle_text import (
     handle_text_guess_number,
 )
 from bot.states.wallet_state import ChangeWalletState
+from bot.states.send_message_state import SendMessageState
 
 
 def register_handlers(router: Router):
@@ -52,4 +53,4 @@ def register_handlers(router: Router):
     )
 
     # Handle input
-    router.message.register(receive_wallet, ChangeWalletState.waiting_for_wallet)
+    router.message.register(receive_wallet, ChangeWalletState.waiting_for_wallet) 
