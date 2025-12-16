@@ -34,6 +34,7 @@ async def handle_start(message: Message):
     # )
 
     user_id = message.from_user.id
+    await db.add_invite_if_not_exists(user_id, int(invite_id))
     await db.mark_user_active_today(user_id)
     await db.create_user_if_not_exists(user_id)
     await db.add_user(user_id)

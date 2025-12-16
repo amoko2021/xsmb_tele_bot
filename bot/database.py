@@ -39,7 +39,18 @@ class Database:
                     user_id BIGINT PRIMARY KEY,
                     balance FLOAT DEFAULT 0,
                     wallet TEXT DEFAULT '',
-                    join_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    join_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                )
+            """
+            )
+            await conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS invites (
+                    id SERIAL PRIMARY KEY,
+                    invited_user_id BIGINT UNIQUE NOT NULL,
+                    inviter_user_id BIGINT NOT NULL,
+                    rewarded BOOLEAN DEFAULT FALSE,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
             """
             )
@@ -224,6 +235,14 @@ class Database:
                 """,
                 date_str,
             )
+        
+    async def add_invite_if_not_exists(self, uid, inviter_id):
+        async with self.pool.acquire() as conn:
+            await conn.execute("""
+                INSERT INTO invites (invited_user_id, inviter_user_id)
+                VALUES ($1, $2)
+                ON CONFLICT (invited_user_id) DO NOTHING
+            """, uid, inviter_id)
 
 
 db = Database()
