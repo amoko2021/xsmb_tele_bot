@@ -35,7 +35,7 @@ async def handle_admin_broadcast(message: Message, state: FSMContext):
         await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
         return
 
-    await message.answer("📢 Vui lòng gửi tin nhắn bạn muốn phát sóng đến tất cả người dùng.")
+    await message.answer("📢 Vui lòng gửi tin nhắn bạn muốn gửi đến tất cả người dùng.")
     await state.set_state(SendMessageState.message)
 
 

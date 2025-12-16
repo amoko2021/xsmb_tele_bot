@@ -1,7 +1,7 @@
 from aiogram import Router, F
 from aiogram.filters import CommandStart, Command
 from .handle_command import handle_start, handle_xsmb, handle_invite
-from .handle_command_admin import handle_admin_stats
+from .handle_command_admin import handle_admin_stats, handle_admin_broadcast, receive_broadcast_message
 from .handle_callback import (
     check_channel,
     change_wallet,
@@ -31,6 +31,7 @@ def register_handlers(router: Router):
     router.message.register(handle_text_guess_number, Command("dudoan"))
     router.message.register(handle_admin_stats, Command("stats"))
     router.message.register(handle_invite, Command("invite"))
+    router.message.register(handle_admin_broadcast, Command("broadcast"))
 
     # Handle text
     router.message.register(handle_text_xsmb_hom_nay, F.text == "🎯 Xổ số hôm nay")
@@ -54,3 +55,4 @@ def register_handlers(router: Router):
 
     # Handle input
     router.message.register(receive_wallet, ChangeWalletState.waiting_for_wallet) 
+    router.message.register(receive_broadcast_message, SendMessageState.message)
