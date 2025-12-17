@@ -21,6 +21,7 @@ from .handle_text import (
 )
 from bot.states.wallet_state import ChangeWalletState
 from bot.states.send_message_state import SendMessageState
+from aiogram.enums import ChatType
 
 
 def register_handlers(router: Router):
@@ -30,7 +31,7 @@ def register_handlers(router: Router):
     # router.message.register(handle_test, Command("test"))
     router.message.register(handle_text_guess_number, Command("dudoan"))
     router.message.register(handle_admin_stats, Command("stats"))
-    router.message.register(handle_invite, Command("invite"))
+    router.message.register(handle_invite, Command("invite"), F.chat.type == ChatType.PRIVATE)
     router.message.register(handle_admin_broadcast, Command("broadcast"))
 
     # Handle text
