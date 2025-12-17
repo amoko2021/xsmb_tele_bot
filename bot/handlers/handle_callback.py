@@ -134,7 +134,7 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
 
     await callback.message.edit_text(
         f"🎉 Bạn đã dự đoán số **{number}** thành công!\n"
-        "💰 Bạn sẽ nhận được 10.000 VNĐ nếu trùng kết quả XSMB hôm nay."
+        "💰 Bạn sẽ nhận được 50.000 VNĐ nếu trùng kết quả XSMB hôm nay."
     )
     await callback.answer()
 
