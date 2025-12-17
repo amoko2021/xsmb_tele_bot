@@ -26,18 +26,18 @@ from aiogram.enums import ChatType
 
 def register_handlers(router: Router):
     # Handle command
-    router.message.register(handle_start, CommandStart())
+    router.message.register(handle_start, CommandStart(), F.chat.type == ChatType.PRIVATE)
     router.message.register(handle_xsmb, Command("xsmb"))
     # router.message.register(handle_test, Command("test"))
-    router.message.register(handle_text_guess_number, Command("dudoan"))
+    router.message.register(handle_text_guess_number, Command("dudoan"), F.chat.type == ChatType.PRIVATE)
     router.message.register(handle_admin_stats, Command("stats"))
     router.message.register(handle_invite, Command("invite"), F.chat.type == ChatType.PRIVATE)
     router.message.register(handle_admin_broadcast, Command("broadcast"))
 
     # Handle text
-    router.message.register(handle_text_xsmb_hom_nay, F.text == "🎯 Xổ số hôm nay")
-    router.message.register(handle_text_account, F.text == "Tài khoản")
-    router.message.register(handle_text_guess_number, F.text == "🎁Dự đoán XSMB")
+    router.message.register(handle_text_xsmb_hom_nay, F.text == "🎯 Xổ số hôm nay", F.chat.type == ChatType.PRIVATE)
+    router.message.register(handle_text_account, F.text == "Tài khoản", F.chat.type == ChatType.PRIVATE)
+    router.message.register(handle_text_guess_number, F.text == "🎁Dự đoán XSMB", F.chat.type == ChatType.PRIVATE)
 
     # Handle callback
     router.callback_query.register(check_channel, F.data.startswith("check_channel:"))
