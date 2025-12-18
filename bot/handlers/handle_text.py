@@ -9,6 +9,9 @@ from bot.keyboards import (
 from bot.utils import is_guess_time_over, get_xsmb_data
 from aiogram.fsm.context import FSMContext
 from bot.states.guess_number_state import GuessState
+from logger import get_logger
+
+logger = get_logger(__name__)
 
 
 async def handle_text_xsmb_hom_nay(message: Message):
@@ -24,9 +27,11 @@ async def handle_text_xsmb_hom_nay(message: Message):
             parse_mode="HTML",
             reply_markup=get_results_keyboard(results),
         )
+        logger.info(f"User {message.from_user.id} requested XSMB results for {date}.")
     except Exception:
         # If editing fails (permissions or other), send as a new message
         await message.answer(text=results, parse_mode="HTML")
+        logger.error(f"Failed to send XSMB results to user {message.from_user.id}", exc_info=True)
 
 
 async def handle_text_account(message: Message):
@@ -46,6 +51,7 @@ async def handle_text_account(message: Message):
     await message.answer(
         response, parse_mode="HTML", reply_markup=get_change_wallet_keyboard()
     )
+    logger.info(f"Displayed account info for user {user_id}.")
 
 
 async def handle_text_guess_number(message: Message, state: FSMContext):
@@ -56,6 +62,7 @@ async def handle_text_guess_number(message: Message, state: FSMContext):
     # 1️⃣ Check user verified
     if not await db.is_verified(user_id):
         await message.answer("⚠️ Vui lòng xác thực captcha trước khi dự đoán số.")
+        logger.warning(f"User {user_id} attempted to guess number without verification.")
         return
 
     # 2️⃣ Check giờ VN (trước 18:00)
@@ -64,6 +71,7 @@ async def handle_text_guess_number(message: Message, state: FSMContext):
             "⏰ Đã quá 18:00 hôm nay.\n"
             "🎯 Thời gian dự đoán đã kết thúc, vui lòng quay lại vào ngày mai!"
         )
+        logger.warning(f"User {user_id} attempted to guess number after cutoff time.")
         return
 
     # 3️⃣ Check đã dự đoán hôm nay chưa
@@ -74,6 +82,7 @@ async def handle_text_guess_number(message: Message, state: FSMContext):
             f"🎯 Hôm nay bạn đã dự đoán số **{number}** rồi.\n"
             "⏰ Vui lòng quay lại vào ngày mai!"
         )
+        logger.warning(f"User {user_id} attempted to guess number but has already guessed today.")
         return
 
     # 4️⃣ OK → cho chọn số
@@ -83,3 +92,4 @@ async def handle_text_guess_number(message: Message, state: FSMContext):
     await message.answer(
         "🎯 Chọn 1 số (00–99):", reply_markup=get_guess_number_keyboard()
     )
+    logger.info(f"User {user_id} started the number guessing process.")

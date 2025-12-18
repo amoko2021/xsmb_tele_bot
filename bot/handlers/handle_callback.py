@@ -14,6 +14,9 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from bot.utils import is_guess_time_over
 from asyncpg.exceptions import UniqueViolationError
+from logger import get_logger
+
+logger = get_logger(__name__)
 
 
 async def check_channel(callback: CallbackQuery):
@@ -33,12 +36,15 @@ async def check_channel(callback: CallbackQuery):
             await callback.message.answer(
                 "Chào mừng bạn đến với bot.", reply_markup=get_reply_keyboard
             )
+            logger.info(f"User {user_id} successfully verified channel membership.")
         else:
             await callback.answer("❌ Tham gia channel để sử dụng bot.")
+            logger.warning(f"User {user_id} has not joined the channel yet.")
     except Exception as e:
         await callback.message.answer(
             "⚠️ Không thể kiểm tra trạng thái của bạn. Vui lòng thử lại sau"
         )
+        logger.error(f"Error checking channel membership for user {user_id}: {e}", exc_info=True)
 
     await callback.answer()  # bắt buộc để đóng "loading animation" trên nút
 
@@ -49,6 +55,8 @@ async def change_wallet(callback: CallbackQuery, state: FSMContext):
     await callback.message.answer("💳 Vui lòng nhập số tài khoản:")
 
     await state.set_state(ChangeWalletState.waiting_for_wallet)
+
+    logger.info(f"User {callback.from_user.id} initiated wallet change.")
 
 
 async def receive_wallet(message: Message, state: FSMContext):
@@ -61,6 +69,8 @@ async def receive_wallet(message: Message, state: FSMContext):
     await message.answer("✅ Cập nhật số tài khoản thành công!")
 
     await state.clear()
+
+    logger.info(f"User {user_id} updated wallet to {wallet_number}.")
 
 
 async def change_page(callback: CallbackQuery, state: FSMContext):
@@ -88,6 +98,8 @@ async def pick_number(callback: CallbackQuery, state: FSMContext):
     )
     await callback.answer(f"Đã chọn số {number}")
 
+    logger.info(f"User {callback.from_user.id} selected guess number {number} on page {page}.")
+
 
 async def confirm_guess(callback: CallbackQuery, state: FSMContext):
     # 🔒 Chặn sau 18:00
@@ -95,6 +107,7 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
         await callback.answer(
             "⏰ Đã quá 18:00!\nKhông thể xác nhận dự đoán.", show_alert=True
         )
+        logger.warning(f"User {callback.from_user.id} attempted to confirm guess after cutoff time.")
         return
 
     user_id = callback.from_user.id
@@ -107,6 +120,8 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
         # xoá keyboard cũ để tránh bấm tiếp
         await callback.message.edit_reply_markup(reply_markup=None)
         await state.clear()
+        
+        logger.warning(f"User {user_id} attempted to confirm guess but has already guessed today.")
         return
 
     data = await state.get_data()
@@ -114,6 +129,7 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
 
     if not number:
         await callback.answer("⚠️ Vui lòng chọn số trước!", show_alert=True)
+        logger.warning(f"User {user_id} attempted to confirm guess without selecting a number.")
         return
 
     time_guess = datetime.now(timezone.utc)
@@ -122,11 +138,13 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
         await db.insert_minigame(
             user_id=user_id, guess_number=number, time_guess=time_guess
         )
+        logger.info(f"User {user_id} successfully confirmed guess number {number}.")
     except UniqueViolationError:
         # 🔥 chống double-click / double-message
         await callback.answer("❌ Bạn đã dự đoán hôm nay rồi!", show_alert=True)
         await callback.message.edit_reply_markup(reply_markup=None)
         await state.clear()
+        logger.warning(f"User {user_id} attempted to confirm guess but has already guessed today (UniqueViolation).")
         return
 
     # ✅ Thành công
@@ -148,6 +166,7 @@ async def withdraw_money(callback: CallbackQuery, state: FSMContext):
         await callback.answer(
             "❌ Vui lòng thiết lập số tài khoản trước!", show_alert=True
         )
+        logger.warning(f"User {user_id} attempted to withdraw without a wallet set.")
         return
 
     balance = user["balance"]
@@ -156,6 +175,7 @@ async def withdraw_money(callback: CallbackQuery, state: FSMContext):
         await callback.answer(
             "❌ Số dư tối thiểu để rút là 10.000 VNĐ!", show_alert=True
         )
+        logger.warning(f"User {user_id} attempted to withdraw with insufficient balance ({balance} VNĐ).")
         return
 
     await state.set_state(AmountState.amount)
@@ -171,6 +191,8 @@ async def withdraw_money(callback: CallbackQuery, state: FSMContext):
 
     await callback.answer()
 
+    logger.info(f"User {user_id} initiated a withdrawal request.")
+
 
 async def pick_withdraw_amount(callback: CallbackQuery, state: FSMContext):
     amount = int(callback.data.split("_")[-1])
@@ -183,6 +205,8 @@ async def pick_withdraw_amount(callback: CallbackQuery, state: FSMContext):
 
     await callback.answer(f"Đã chọn rút {amount} VNĐ")
 
+    logger.info(f"User {callback.from_user.id} selected withdraw amount {amount} VNĐ.")
+
 
 async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
     user_id = callback.from_user.id
@@ -192,6 +216,7 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
 
     if not amount:
         await callback.answer("⚠️ Vui lòng chọn số tiền trước!", show_alert=True)
+        logger.warning(f"User {user_id} attempted to confirm withdraw without selecting an amount.")
         return
 
     withdraw_amount = amount * 1000
@@ -226,7 +251,7 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
                 user_id,
                 withdraw_amount,
             )
-
+    logger.info(f"User {user_id} requested withdrawal of {withdraw_amount} VNĐ.")
     # ✅ UI
     await callback.message.edit_text(
         f"✅ Yêu cầu rút {withdraw_amount:,} VNĐ đã được ghi nhận!\n"

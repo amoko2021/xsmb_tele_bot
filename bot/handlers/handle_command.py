@@ -9,10 +9,11 @@ from bot.keyboards import (
 from bot.database import db
 from bot.config import CHANNEL_ID, WELCOME_BONUS, INVITE_BONUS, CAPCHA_VERIFY_URL, BOT_LINK
 from bot.utils import get_xsmb_data
-
 import secrets
-
 from aiogram.filters import CommandObject
+from logger import get_logger
+
+logger = get_logger(__name__)
 
 
 async def handle_start(message: Message):
@@ -52,6 +53,8 @@ async def handle_start(message: Message):
         f"🔐 Bạn cần xác thực để sử dụng bot.", reply_markup=get_capcha_keyboard(url)
     )
 
+    logger.info(f"New user {user_id} started the bot with invite ID {invite_id}.")
+
 
 async def handle_xsmb(message: Message):
     await db.mark_user_active_today(message.from_user.id)
@@ -66,9 +69,12 @@ async def handle_xsmb(message: Message):
             parse_mode="HTML",
             reply_markup=get_results_keyboard(results),
         )
+
+        logger.info(f"Successfully fetched results for user {message.from_user.id}")
     except Exception:
         # If editing fails (permissions or other), send as a new message
         await message.answer(text=results, parse_mode="HTML")
+        logger.error(f"Failed to send results to user {message.from_user.id}", exc_info=True)
 
 
 async def handle_test(message: Message):
@@ -76,6 +82,7 @@ async def handle_test(message: Message):
     await db.create_user_if_not_exists(user_id)
     # Nếu đã verify rồi → bỏ qua
     if await db.is_verified(user_id):
+        logger.info(f"User {user_id} attempted to verify but is already verified.")
         return await message.answer("Bạn đã xác thực rồi!")
 
     token = secrets.token_hex(16)
@@ -85,6 +92,7 @@ async def handle_test(message: Message):
     await message.answer(
         f"🔐 Bạn cần xác thực để sử dụng bot.", reply_markup=get_capcha_keyboard(url)
     )
+    logger.info(f"Sent verification request to user {user_id} with token {token}.")
 
 async def handle_invite(message: Message):
     await db.mark_user_active_today(message.from_user.id)
@@ -94,5 +102,6 @@ async def handle_invite(message: Message):
     f"🤝 <b>Mời bạn bè tham gia bot để cả hai cùng nhận thưởng!</b>\n"
     f"➡️ Link mời của bạn : <code>{BOT_LINK}?start={user_id}</code>\n",
     parse_mode="HTML"
-    )   
+    )
+    logger.info(f"Sent invite link to user {user_id}.")   
     
