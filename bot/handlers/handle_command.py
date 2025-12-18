@@ -41,6 +41,7 @@ async def handle_start(message: Message):
     await db.add_user(user_id)
     # Nếu đã verify rồi → bỏ qua
     if await db.is_verified(user_id):
+        logger.info(f"User {user_id} started the bot but is already verified.")
         return await message.answer(
             "✅ Update bot...", reply_markup=get_reply_keyboard()
         )
