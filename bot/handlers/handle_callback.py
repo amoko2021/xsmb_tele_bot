@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from bot.utils import is_guess_time_over
 from asyncpg.exceptions import UniqueViolationError
-from logger import get_logger
+from bot.logger import get_logger
 
 logger = get_logger(__name__)
 

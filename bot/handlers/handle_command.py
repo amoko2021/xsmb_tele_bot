@@ -11,7 +11,7 @@ from bot.config import CHANNEL_ID, WELCOME_BONUS, INVITE_BONUS, CAPCHA_VERIFY_UR
 from bot.utils import get_xsmb_data
 import secrets
 from aiogram.filters import CommandObject
-from logger import get_logger
+from bot.logger import get_logger
 
 logger = get_logger(__name__)
 

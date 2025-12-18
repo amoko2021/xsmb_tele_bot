@@ -9,7 +9,7 @@ from bot.keyboards import (
 from bot.utils import is_guess_time_over, get_xsmb_data
 from aiogram.fsm.context import FSMContext
 from bot.states.guess_number_state import GuessState
-from logger import get_logger
+from bot.logger import get_logger
 
 logger = get_logger(__name__)
 
