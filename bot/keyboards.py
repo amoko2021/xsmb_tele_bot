@@ -61,7 +61,7 @@ def get_results_keyboard(results: dict):
                 number = numbers[i]
                 row_list.append(
                     InlineKeyboardButton(
-                        text=f"{number} 💥",
+                        text=number,
                         callback_data=" ",
                     )
                 )
@@ -77,6 +77,13 @@ def get_results_keyboard(results: dict):
                 )
         else:
             for number in numbers:
+                if prize == "DB":
+                    row_list.append(
+                        InlineKeyboardButton(
+                            text=f"🎉{number}🎉",
+                            callback_data=" ",
+                        )
+                    )
                 row_list.append(
                     InlineKeyboardButton(
                         text=number,
