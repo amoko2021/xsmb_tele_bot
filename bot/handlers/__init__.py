@@ -1,7 +1,14 @@
 from aiogram import Router, F
 from aiogram.filters import CommandStart, Command
 from .handle_command import handle_start, handle_xsmb, handle_invite
-from .handle_command_admin import handle_admin_stats, handle_admin_broadcast, receive_broadcast_message
+from .handle_command_admin import (
+    handle_admin_stats, 
+    handle_admin_broadcast,
+    receive_broadcast_message,
+    input_user_id_for_message,
+    receive_user_id_for_message,
+    send_message_to_user
+)
 from .handle_callback import (
     check_channel,
     change_wallet,
@@ -29,6 +36,7 @@ def register_handlers(router: Router):
     # Handle command
     router.message.register(handle_start, CommandStart(), F.chat.type == ChatType.PRIVATE)
     router.message.register(handle_xsmb, Command("xsmb"))
+    router.message.register(input_user_id_for_message, Command("send_to_user"))
     # router.message.register(handle_test, Command("test"))
     router.message.register(handle_text_guess_number, Command("dudoan"), F.chat.type == ChatType.PRIVATE)
     router.message.register(handle_admin_stats, Command("stats"))
@@ -61,3 +69,5 @@ def register_handlers(router: Router):
     # Handle input
     router.message.register(receive_wallet, ChangeWalletState.waiting_for_wallet) 
     router.message.register(receive_broadcast_message, SendMessageState.message)
+    router.message.register(receive_user_id_for_message, SendMessageState.user_id)
+    router.message.register(send_message_to_user, SendMessageState.message)

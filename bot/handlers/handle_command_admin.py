@@ -88,3 +88,54 @@ async def receive_broadcast_message(message: Message, state: FSMContext):
     )
 
     await state.clear()
+
+async def input_user_id_for_message(message: Message, state: FSMContext):
+    user_id = message.from_user.id
+
+    if user_id != ADMIN_ID:
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        return
+
+    await message.answer("🔍 Vui lòng nhập User ID của người dùng bạn muốn gửi tin nhắn.")
+    await state.set_state(SendMessageState.user_id)
+
+async def receive_user_id_for_message(message: Message, state: FSMContext):
+    user_id = message.from_user.id
+
+    if user_id != ADMIN_ID:
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        return
+
+    try:
+        target_user_id = int(message.text.strip())
+    except ValueError:
+        await message.answer("❌ User ID không hợp lệ. Vui lòng nhập lại.")
+        return
+
+    await state.update_data(user_id=target_user_id)
+    await message.answer("✉ Vui lòng nhập tin nhắn bạn muốn gửi đến người dùng này.")
+    await state.set_state(SendMessageState.message)
+
+async def send_message_to_user(message: Message, state: FSMContext):
+    user_id = message.from_user.id
+
+    if user_id != ADMIN_ID:
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        return
+
+    data = await state.get_data()
+    target_user_id = data.get("user_id")
+
+    if not target_user_id:
+        await message.answer("❌ Lỗi nội bộ: Không tìm thấy User ID mục tiêu.")
+        return
+
+    send_success = await _send_message(message.bot, target_user_id, message.text)
+
+    if send_success:
+        await message.answer(f"✅ Tin nhắn đã được gửi đến User ID {target_user_id}.")
+    else:
+        await message.answer(f"❌ Không thể gửi tin nhắn đến User ID {target_user_id}.")
+
+    await state.clear()
+
