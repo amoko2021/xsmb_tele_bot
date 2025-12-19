@@ -7,8 +7,8 @@ from aiogram.fsm.context import FSMContext
 from aiogram.exceptions import TelegramForbiddenError, TelegramBadRequest
 import asyncio
 
-BATCH_SIZE = 20
-SLEEP_BETWEEN = 0.5
+BATCH_SIZE = 30
+SLEEP_BETWEEN = 1
 
 
 async def handle_admin_stats(message: Message):
