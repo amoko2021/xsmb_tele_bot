@@ -77,7 +77,7 @@ def get_results_keyboard(results: dict):
                 )
         else:
             for number in numbers:
-                if prize == "DB":
+                if prize == "ĐB":
                     row_list.append(
                         InlineKeyboardButton(
                             text=f"🎉{number}🎉",
