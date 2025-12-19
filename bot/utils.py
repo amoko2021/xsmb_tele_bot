@@ -55,3 +55,26 @@ async def get_xsmb_data():
 def is_guess_time_over() -> bool:
     now_vn = datetime.now(VN_TZ)
     return now_vn.hour >= 18
+
+async def validate_wallet_input(text: str) -> bool:
+    parts = [p.strip() for p in text.split("-")]
+
+    # Phải có đúng 3 phần
+    if len(parts) != 3:
+        return False
+
+    name, account_number, bank = parts
+
+    # Tên chủ tài khoản: chỉ chữ + khoảng trắng
+    if not name or not name.replace(" ", "").isalpha():
+        return False
+
+    # Số tài khoản: chỉ số
+    if not account_number.isdigit():
+        return False
+
+    # Ngân hàng: chỉ chữ + khoảng trắng
+    if not bank or not bank.replace(" ", "").isalpha():
+        return False
+
+    return True

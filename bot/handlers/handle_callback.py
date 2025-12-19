@@ -12,7 +12,7 @@ from bot.keyboards import (
 )
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
-from bot.utils import is_guess_time_over
+from bot.utils import is_guess_time_over, validate_wallet_input
 from asyncpg.exceptions import UniqueViolationError
 from bot.logger import get_logger
 
@@ -62,6 +62,14 @@ async def change_wallet(callback: CallbackQuery, state: FSMContext):
 async def receive_wallet(message: Message, state: FSMContext):
     wallet_number = message.text.strip()
     user_id = message.from_user.id
+
+    if not await validate_wallet_input(message.text):
+        await message.answer(
+            "❌ Ví không hợp lệ\n"
+            "Định dạng đúng:\n"
+            "Tên chủ tài khoản - Số tài khoản - Ngân hàng"
+        )
+        return
 
     # update database
     await db.update_wallet(user_id, wallet_number)
