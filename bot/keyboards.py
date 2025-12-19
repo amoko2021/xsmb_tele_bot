@@ -191,5 +191,10 @@ def get_admin_confirm_pay_keyboard(user_id: int):
         text="Xác nhận đã trả tiền",
         callback_data=f"admin_withdraw_confirm_to_{user_id}",
     )
+    kb.button(
+        text="Hủy",
+        callback_data="admin_withdraw_cancel",
+    )
+    kb.adjust(1)
 
     return kb.as_markup()

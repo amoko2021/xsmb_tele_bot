@@ -293,3 +293,18 @@ async def admin_withdraw_confirm(callback: CallbackQuery):
     )
 
     await callback.answer("✔️ Đã xác nhận trả tiền")
+
+async def admin_withdraw_cancel(callback: CallbackQuery):
+    user_id = int(callback.data.split("_")[-1])
+
+    # # Cập nhật trạng thái yêu cầu rút tiền
+    # await db.mark_withdraw_as_canceled(user_id)
+
+    await callback.message.edit_text("❌ Yêu cầu rút tiền đã bị hủy.")
+    await callback.bot.send_message(
+        user_id, 
+        f"❌ Yêu cầu rút tiền của bạn đã bị hủy bởi quản trị viên.\n"
+        f"Vui lòng cập nhật lại tài khoản rút tiền theo đúng format"
+    )
+
+    await callback.answer("✔️ Đã hủy yêu cầu rút tiền")

@@ -13,6 +13,7 @@ from .handle_callback import (
     pick_withdraw_amount,
     confirm_withdraw,
     admin_withdraw_confirm,
+    admin_withdraw_cancel
 )
 from .handle_text import (
     handle_text_xsmb_hom_nay,
@@ -52,6 +53,9 @@ def register_handlers(router: Router):
     router.callback_query.register(confirm_withdraw, F.data == "withdraw_confirm")
     router.callback_query.register(
         admin_withdraw_confirm, F.data.startswith("admin_withdraw_confirm_to_")
+    )
+    router.callback_query.register(
+        admin_withdraw_cancel, F.data == "admin_withdraw_cancel"
     )
 
     # Handle input
