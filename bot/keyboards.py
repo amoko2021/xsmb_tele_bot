@@ -84,12 +84,13 @@ def get_results_keyboard(results: dict):
                             callback_data=" ",
                         )
                     )
-                row_list.append(
-                    InlineKeyboardButton(
-                        text=number,
-                        callback_data=" ",
+                else:
+                    row_list.append(
+                        InlineKeyboardButton(
+                            text=number,
+                            callback_data=" ",
+                        )
                     )
-                )
         markup.append(row_list)
 
     button = InlineKeyboardBuilder(markup=markup)
