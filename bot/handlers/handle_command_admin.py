@@ -1,7 +1,7 @@
 from aiogram.types import Message
 from bot.database import db
 from bot.config import ADMIN_ID
-from bot.states.send_message_state import SendMessageState
+from bot.states.send_message_state import SendMessageState, SendMessageToUserState
 from aiogram.fsm.context import FSMContext
 from aiogram.exceptions import TelegramForbiddenError, TelegramBadRequest
 import asyncio
@@ -97,7 +97,7 @@ async def input_user_id_for_message(message: Message, state: FSMContext):
         return
 
     await message.answer("🔍 Vui lòng nhập User ID của người dùng bạn muốn gửi tin nhắn.")
-    await state.set_state(SendMessageState.user_id)
+    await state.set_state(SendMessageToUserState.user_id)
 
 async def receive_user_id_for_message(message: Message, state: FSMContext):
     user_id = message.from_user.id
@@ -114,7 +114,7 @@ async def receive_user_id_for_message(message: Message, state: FSMContext):
 
     await state.update_data(user_id=target_user_id)
     await message.answer("✉ Vui lòng nhập tin nhắn bạn muốn gửi đến người dùng này.")
-    await state.set_state(SendMessageState.message)
+    await state.set_state(SendMessageToUserState.message)
 
 async def send_message_to_user(message: Message, state: FSMContext):
     user_id = message.from_user.id

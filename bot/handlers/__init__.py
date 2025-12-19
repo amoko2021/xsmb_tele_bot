@@ -29,6 +29,7 @@ from .handle_text import (
 )
 from bot.states.wallet_state import ChangeWalletState
 from bot.states.send_message_state import SendMessageState
+from bot.states.send_message_to_user_state import SendMessageToUserState
 from aiogram.enums import ChatType
 
 
@@ -69,5 +70,5 @@ def register_handlers(router: Router):
     # Handle input
     router.message.register(receive_wallet, ChangeWalletState.waiting_for_wallet) 
     router.message.register(receive_broadcast_message, SendMessageState.message)
-    router.message.register(receive_user_id_for_message, SendMessageState.user_id)
-    router.message.register(send_message_to_user, SendMessageState.message)
+    router.message.register(receive_user_id_for_message, SendMessageToUserState.user_id)
+    router.message.register(send_message_to_user, SendMessageToUserState.message)
