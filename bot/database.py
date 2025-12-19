@@ -260,8 +260,7 @@ class Database:
             result = await conn.execute(
                 """
                 UPDATE withdraw_requests
-                SET status = 'paid',
-                    updated_at = NOW()
+                SET status = 'paid'
                 WHERE id = $1
                 AND status = 'pending'
                 """,
@@ -283,8 +282,7 @@ class Database:
             result = await conn.execute(
                 """
                 UPDATE withdraw_requests
-                SET status = 'canceled',
-                    updated_at = NOW()
+                SET status = 'canceled'
                 WHERE id = $1
                 AND status = 'pending'
                 """,
