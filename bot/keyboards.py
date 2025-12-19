@@ -61,7 +61,7 @@ def get_results_keyboard(results: dict):
                 number = numbers[i]
                 row_list.append(
                     InlineKeyboardButton(
-                        text=number,
+                        text=f"{number} 💥",
                         callback_data=" ",
                     )
                 )
