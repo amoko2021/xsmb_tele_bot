@@ -248,5 +248,51 @@ class Database:
                 ON CONFLICT (invited_user_id) DO NOTHING
             """, uid, inviter_id)
 
+    async def mark_withdraw_as_paid(self, withdraw_id: int) -> bool:
+        """
+        Đánh dấu yêu cầu rút tiền là đã thanh toán.
+        Chỉ update khi trạng thái đang là 'pending'.
+
+        return True  -> update thành công
+            False -> không tồn tại / đã xử lý trước đó
+        """
+        async with self.pool.acquire() as conn:
+            result = await conn.execute(
+                """
+                UPDATE withdraw_requests
+                SET status = 'paid',
+                    updated_at = NOW()
+                WHERE id = $1
+                AND status = 'pending'
+                """,
+                withdraw_id
+            )
+
+        # asyncpg trả về: 'UPDATE 1' hoặc 'UPDATE 0'
+        return result.endswith("1")
+    
+    async def mark_withdraw_as_canceled(self, withdraw_id: int) -> bool:
+        """
+        Đánh dấu yêu cầu rút tiền là đã hủy.
+        Chỉ hủy khi trạng thái đang là 'pending'.
+
+        return True  -> hủy thành công
+            False -> không tồn tại / đã xử lý trước đó
+        """
+        async with self.pool.acquire() as conn:
+            result = await conn.execute(
+                """
+                UPDATE withdraw_requests
+                SET status = 'canceled',
+                    updated_at = NOW()
+                WHERE id = $1
+                AND status = 'pending'
+                """,
+                withdraw_id
+            )
+
+        # asyncpg trả về: 'UPDATE 1' hoặc 'UPDATE 0'
+        return result.endswith("1")    
+
 
 db = Database()

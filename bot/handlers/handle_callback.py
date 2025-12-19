@@ -12,7 +12,7 @@ from bot.keyboards import (
 )
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
-from bot.utils import is_guess_time_over, validate_wallet_input
+from bot.utils import is_guess_time_over, validate_wallet_input, parse_withdraw_callback
 from asyncpg.exceptions import UniqueViolationError
 from bot.logger import get_logger
 
@@ -251,10 +251,11 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
                 return
 
             # 📝 lưu request
-            await conn.execute(
+            withdraw_id = await conn.fetchval(
                 """
                 INSERT INTO withdraw_requests (user_id, amount)
                 VALUES ($1, $2)
+                RETURNING id
                 """,
                 user_id,
                 withdraw_amount,
@@ -263,6 +264,7 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
     # ✅ UI
     await callback.message.edit_text(
         f"✅ Yêu cầu rút {withdraw_amount:,} VNĐ đã được ghi nhận!\n"
+        f"Mã yêu cầu: #{withdraw_id}\n"
         "💸 Tiền sẽ được chuyển trong vòng 24 giờ."
     )
 
@@ -271,10 +273,11 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
         ADMIN_ID,
         f"📢 Yêu cầu rút tiền mới:\n\n"
         f"🆔 User ID: {user_id}\n"
+        f"#️⃣ Mã yêu cầu: #{withdraw_id}\n"
         f"💰 Số tiền: {withdraw_amount:,} VNĐ\n"
         f"📥 Ví nhận thưởng: {user_data['wallet']}\n"
         f"⏰ Thời gian: {datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).strftime('%Y-%m-%d %H:%M:%S')}",
-        reply_markup=get_admin_confirm_pay_keyboard(user_id),
+        reply_markup=get_admin_confirm_pay_keyboard(user_id, withdraw_id),
     )
 
     await state.clear()
@@ -282,10 +285,16 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
 
 
 async def admin_withdraw_confirm(callback: CallbackQuery):
-    user_id = int(callback.data.split("_")[-1])
+    user_id, withdraw_id = parse_withdraw_callback(callback.data)
+    
+    success = await db.mark_withdraw_as_paid(withdraw_id)
 
-    # # Cập nhật trạng thái yêu cầu rút tiền
-    # await db.mark_withdraw_as_paid(user_id)
+    if not success:
+        await callback.answer(
+            "❌ Yêu cầu này đã được xử lý hoặc không tồn tại",
+            show_alert=True
+        )
+        return
 
     await callback.message.edit_text("✅ Đã xác nhận đã trả tiền cho người dùng.")
     await callback.bot.send_message(
@@ -295,10 +304,18 @@ async def admin_withdraw_confirm(callback: CallbackQuery):
     await callback.answer("✔️ Đã xác nhận trả tiền")
 
 async def admin_withdraw_cancel(callback: CallbackQuery):
-    user_id = int(callback.data.split("_")[-1])
+    user_id, withdraw_id = parse_withdraw_callback(callback.data)
 
-    # # Cập nhật trạng thái yêu cầu rút tiền
-    # await db.mark_withdraw_as_canceled(user_id)
+    success = await db.mark_withdraw_as_canceled(withdraw_id)
+
+    if not success:
+        await callback.answer(
+            "❌ Yêu cầu này đã được xử lý hoặc không tồn tại",
+            show_alert=True
+        )
+        return
+    
+    # await db.add_balance(user_id, )
 
     await callback.message.edit_text("❌ Yêu cầu rút tiền đã bị hủy.")
     await callback.bot.send_message(

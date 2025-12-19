@@ -184,16 +184,16 @@ def get_amount_withdraw_keyboard(selected: int | None = None):
     return kb.as_markup()
 
 
-def get_admin_confirm_pay_keyboard(user_id: int):
+def get_admin_confirm_pay_keyboard(user_id: int, withdraw_id: int):
     kb = InlineKeyboardBuilder()
 
     kb.button(
         text="Xác nhận đã trả tiền",
-        callback_data=f"admin_withdraw_confirm_to_{user_id}",
+        callback_data=f"admin_withdraw_confirm_to_{user_id}_{withdraw_id}",
     )
     kb.button(
         text="Hủy",
-        callback_data=f"admin_withdraw_cancel_{user_id}",
+        callback_data=f"admin_withdraw_cancel_{user_id}_{withdraw_id}",
     )
     kb.adjust(1)
 

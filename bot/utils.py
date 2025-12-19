@@ -78,3 +78,10 @@ async def validate_wallet_input(text: str) -> bool:
         return False
 
     return True
+
+async def parse_withdraw_callback(data: str) -> tuple[int, int]:
+    try:
+        parts = data.split("_")
+        return int(parts[-2]), int(parts[-1])
+    except (ValueError, IndexError):
+        raise ValueError("Invalid withdraw callback data")
