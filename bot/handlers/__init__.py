@@ -64,7 +64,7 @@ def register_handlers(router: Router):
         admin_withdraw_confirm, F.data.startswith("admin_withdraw_confirm_to_")
     )
     router.callback_query.register(
-        admin_withdraw_cancel, F.data == "admin_withdraw_cancel"
+        admin_withdraw_cancel, F.data.startswith("admin_withdraw_cancel_")
     )
 
     # Handle input

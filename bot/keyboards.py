@@ -193,7 +193,7 @@ def get_admin_confirm_pay_keyboard(user_id: int):
     )
     kb.button(
         text="Hủy",
-        callback_data="admin_withdraw_cancel",
+        callback_data=f"admin_withdraw_cancel_{user_id}",
     )
     kb.adjust(1)
 
