@@ -1,7 +1,8 @@
 from aiogram.types import Message
 from bot.database import db
 from bot.config import ADMIN_ID
-from bot.states.send_message_state import SendMessageState, SendMessageToUserState
+from bot.states.send_message_state import SendMessageState
+from bot.states.send_message_to_user_state import SendMessageToUserState
 from aiogram.fsm.context import FSMContext
 from aiogram.exceptions import TelegramForbiddenError, TelegramBadRequest
 import asyncio
