@@ -104,6 +104,9 @@ async def pick_number(callback: CallbackQuery, state: FSMContext):
     # Nếu bấm lại cùng số thì chỉ answer callback
     if prev_selected == number:
         await callback.answer(f"Bạn đã chọn số {number} rồi")
+        logger.info(
+            f"User {callback.from_user.id} re-selected guess number {number} on page {page}."
+        )
         return
 
     await state.update_data(selected=number)
