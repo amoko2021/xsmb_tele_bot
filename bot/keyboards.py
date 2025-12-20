@@ -77,12 +77,20 @@ def get_results_keyboard(results: dict):
                 )
         else:
             for number in numbers:
-                row_list.append(
-                    InlineKeyboardButton(
-                        text=number,
-                        callback_data=" ",
+                if prize == "ĐB":
+                    row_list.append(
+                        InlineKeyboardButton(
+                            text=f"🎉{number}🎉",
+                            callback_data=" ",
+                        )
                     )
-                )
+                else:
+                    row_list.append(
+                        InlineKeyboardButton(
+                            text=number,
+                            callback_data=" ",
+                        )
+                    )
         markup.append(row_list)
 
     button = InlineKeyboardBuilder(markup=markup)
