@@ -4,6 +4,8 @@ from bot.database import db
 from aiogram.fsm.context import FSMContext
 from bot.states.send_message_to_user_state import SendMessageToUserState
 from bot.states.send_message_state import SendMessageState
+from bot.states.send_user_id_to_check_info import SendIdToCheckInfo
+from bot.states.send_amount_to_add import SendAmountToAdd
 from bot.utils import _send_message
 import asyncio
 
@@ -23,12 +25,12 @@ async def callback_admin_stats(callback: CallbackQuery):
     today_active_users = await db.get_today_active_users()
 
     response = (
-        f"📊 <b>Thống kê Admin:</b>\n\n"
-        f"👥 <b>Tổng số người dùng:</b> {total_users}\n"
-        f"🔥 <b>Người dùng hoạt động hôm nay:</b> {today_active_users}\n"
+        f"📊 Thống kê Admin:\n\n"
+        f"👥 Tổng số người dùng: {total_users}\n"
+        f"🔥 Người dùng hoạt động hôm nay: {today_active_users}\n"
     )
 
-    await callback.answer(response, parse_mode="HTML", show_alert=True)
+    await callback.answer(response, show_alert=True)
 
 #Callback to send message to specific user
 async def callback_send_message_to_user(callback: CallbackQuery, state: FSMContext):
@@ -133,3 +135,107 @@ async def receive_broadcast_message(message: Message, state: FSMContext):
 
     await state.clear()
 
+#Callback to check user info
+async def callback_admin_check_user_info(callback: CallbackQuery, state: FSMContext):
+    user_id = callback.from_user.id
+
+    if user_id != ADMIN_ID:
+        await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await callback.answer()
+        return
+
+    await callback.message.answer("🔍 Vui lòng nhập User ID của người dùng bạn muốn kiểm tra.")
+    await callback.answer()
+    await state.set_state(SendIdToCheckInfo.user_id)
+
+async def receive_user_id_to_check_info(message: Message, state: FSMContext):
+    user_id = message.from_user.id
+
+    if user_id != ADMIN_ID:
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        return
+
+    try:
+        target_user_id = int(message.text.strip())
+    except ValueError:
+        await message.answer("❌ User ID không hợp lệ. Vui lòng nhập lại.")
+        return
+
+    user_info = await db.get_user_data(target_user_id)
+
+    if not user_info:
+        await message.answer(f"❌ Không tìm thấy thông tin cho User ID {target_user_id}.")
+    else:
+        response = (
+            f"👤 Thông tin người dùng:\n\n"
+            f"User ID: {user_info['user_id']}\n"
+            f"Số dư: {user_info['balance']} VND\n"
+            f"Ngày tham gia: {user_info['join_date']}\n"
+        )
+        await message.answer(response)
+
+    await state.clear()
+
+#Callback to add balance to user
+async def callback_admin_add_balance_to_user(callback: CallbackQuery, state: FSMContext):
+    user_id = callback.from_user.id
+
+    if user_id != ADMIN_ID:
+        await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await callback.answer()
+        return
+
+    await callback.message.answer("Nhập User ID của người dùng bạn muốn cộng tiền.")
+    await callback.answer()
+    await state.set_state(SendAmountToAdd.user_id)
+
+async def receive_id_to_add_balance(message: Message, state: FSMContext):
+    user_id = message.from_user.id
+
+    if user_id != ADMIN_ID:
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        return
+    
+    try:
+        target_user_id = int(message.text.strip())
+    except ValueError:
+        await message.answer("❌ User ID không hợp lệ. Vui lòng nhập lại.")
+        return
+
+    await state.update_data(user_id=target_user_id)
+    await message.answer("Nhập số tiền muốn cộng:")
+    await state.set_state(SendAmountToAdd.amount)
+
+async def receive_amount_to_add(message: Message, state: FSMContext):
+    user_id = message.from_user.id
+
+    if user_id != ADMIN_ID:
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        return
+
+    data = await state.get_data()
+    target_user_id = data.get("user_id")
+
+    if not target_user_id:
+        await message.answer("❌ Lỗi nội bộ: Không tìm thấy User ID mục tiêu.")
+        return
+
+    try:
+        amount = int(message.text.strip())
+        if amount <= 0:
+            raise ValueError
+    except ValueError:
+        await message.answer("❌ Số tiền không hợp lệ. Vui lòng nhập lại.")
+        return
+
+    user_info = await db.get_user_data(target_user_id)
+    if not user_info:
+        await message.answer(f"❌ Không tìm thấy thông tin cho User ID {target_user_id}.")
+        await state.clear()
+        return
+
+    await db.add_balance(target_user_id, amount)
+
+    await message.answer(f"✅ Đã cộng {amount} VND vào User ID {target_user_id}. Số dư mới: {int(user_info['balance']) + amount} VND.")
+
+    await state.clear()
