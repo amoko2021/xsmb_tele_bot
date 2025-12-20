@@ -32,7 +32,7 @@ async def callback_admin_stats(callback: CallbackQuery):
 
 #Callback to send message to specific user
 async def callback_send_message_to_user(callback: CallbackQuery, state: FSMContext):
-    user_id = callback.message.from_user.id
+    user_id = callback.from_user.id
 
     if user_id != ADMIN_ID:
         await callback.answer("❌ Bạn không có quyền truy cập lệnh này.")
@@ -43,7 +43,7 @@ async def callback_send_message_to_user(callback: CallbackQuery, state: FSMConte
     await state.set_state(SendMessageToUserState.user_id)
 
 async def receive_user_id_for_message(callback: CallbackQuery, state: FSMContext):
-    user_id = callback.message.from_user.id
+    user_id = callback.from_user.id
 
     if user_id != ADMIN_ID:
         await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
@@ -60,7 +60,7 @@ async def receive_user_id_for_message(callback: CallbackQuery, state: FSMContext
     await state.set_state(SendMessageToUserState.message)
 
 async def send_message_to_user(callback: CallbackQuery, state: FSMContext):
-    user_id = callback.message.from_user.id
+    user_id = callback.from_user.id
 
     if user_id != ADMIN_ID:
         await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
@@ -84,7 +84,7 @@ async def send_message_to_user(callback: CallbackQuery, state: FSMContext):
 
 #Callback to send broadcast message
 async def callback_admin_send_broadcast(callback: CallbackQuery, state: FSMContext):
-    user_id = callback.message.from_user.id
+    user_id = callback.from_user.id
 
     if user_id != ADMIN_ID:
         await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
@@ -95,7 +95,7 @@ async def callback_admin_send_broadcast(callback: CallbackQuery, state: FSMConte
     await state.set_state(SendMessageState.message)
 
 async def receive_broadcast_message(callback: CallbackQuery, state: FSMContext):
-    user_id = callback.message.from_user.id
+    user_id = callback.from_user.id
 
     if user_id != ADMIN_ID:
         await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
