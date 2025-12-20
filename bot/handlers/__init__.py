@@ -58,16 +58,15 @@ def register_handlers(router: Router):
     router.callback_query.register(pick_number, F.data.startswith("guess_pick_"))
     router.callback_query.register(confirm_guess, F.data == "guess_confirm")
     router.callback_query.register(withdraw_money, F.data == "withdraw")
-    router.callback_query.register(
-        pick_withdraw_amount, F.data.startswith("withdraw_pick_")
-    )
+    router.callback_query.register(pick_withdraw_amount, F.data.startswith("withdraw_pick_"))
     router.callback_query.register(confirm_withdraw, F.data == "withdraw_confirm")
-    router.callback_query.register(
-        admin_withdraw_confirm, F.data.startswith("admin_withdraw_confirm_to_")
-    )
-    router.callback_query.register(
-        admin_withdraw_cancel, F.data.startswith("admin_withdraw_cancel_")
-    )
+    router.callback_query.register(admin_withdraw_confirm, F.data.startswith("admin_withdraw_confirm_to_"))
+    router.callback_query.register(admin_withdraw_cancel, F.data.startswith("admin_withdraw_cancel_"))
+    router.callback_query.register(input_user_id_for_message, F.data == "admin_send_message_to_user")
+    router.callback_query.register(handle_admin_stats, F.data == "admin_user_statistics" )
+    router.callback_query.register(handle_admin_broadcast, F.data == "admin_broadcast_message")
+    #router.callback_query.register(input_user_id_for_message, F.data == "admin_check_user_info" )
+    #router.callback_query.register(change_wallet, F.data == "admin_add_balance_to_user" )
 
     # Handle input
     router.message.register(receive_wallet, ChangeWalletState.waiting_for_wallet) 
