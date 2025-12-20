@@ -4,6 +4,7 @@ from .handle_command import handle_start, handle_xsmb, handle_invite
 from .handle_command_admin import (
     handle_admin_stats, 
     handle_admin_broadcast,
+    handle_admin_manager,
     receive_broadcast_message,
     input_user_id_for_message,
     receive_user_id_for_message,
@@ -43,6 +44,7 @@ def register_handlers(router: Router):
     router.message.register(handle_admin_stats, Command("stats"))
     router.message.register(handle_invite, Command("invite"), F.chat.type == ChatType.PRIVATE)
     router.message.register(handle_admin_broadcast, Command("broadcast"))
+    router.message.register(handle_admin_manager, Command("admin"), F.chat.type == ChatType.PRIVATE)
 
     # Handle text
     router.message.register(handle_text_xsmb_hom_nay, F.text == "🎯 Xổ số hôm nay", F.chat.type == ChatType.PRIVATE)

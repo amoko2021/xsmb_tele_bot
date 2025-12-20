@@ -5,6 +5,7 @@ from bot.states.send_message_state import SendMessageState
 from bot.states.send_message_to_user_state import SendMessageToUserState
 from aiogram.fsm.context import FSMContext
 from aiogram.exceptions import TelegramForbiddenError, TelegramBadRequest
+from bot.keyboards import get_admin_manager_keyboard
 import asyncio
 
 BATCH_SIZE = 30
@@ -140,3 +141,16 @@ async def send_message_to_user(message: Message, state: FSMContext):
 
     await state.clear()
 
+async def handle_admin_manager(message: Message):
+    user_id = message.from_user.id
+
+    if user_id != ADMIN_ID:
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        return
+
+    await message.answer(
+        "👮‍♂️ <b>Quản lý Admin:</b>\n\n"
+        "Vui lòng chọn một trong các tùy chọn dưới đây:",
+        parse_mode="HTML",
+        reply_markup=get_admin_manager_keyboard()
+    )

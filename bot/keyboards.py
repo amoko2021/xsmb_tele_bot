@@ -198,3 +198,34 @@ def get_admin_confirm_pay_keyboard(user_id: int, withdraw_id: int):
     kb.adjust(1)
 
     return kb.as_markup()
+
+def get_admin_manager_keyboard():
+    kb = InlineKeyboardBuilder()
+
+    kb.button(
+        text="Gửi tin nhắn đến người dùng",
+        callback_data="admin_send_message_to_user",
+    )
+    kb.button(
+        text="Thống kê người dùng",
+        callback_data="admin_user_statistics",
+    )
+    kb.button(
+        text="Gửi broadcast",
+        callback_data="admin_broadcast_message",
+    )
+    kb.button(
+        text="Kiểm tra thông tin user",
+        callback_data="admin_check_user_info",
+    )
+    kb.button(
+        text="Cộng tiền",
+        callback_data="admin_add_balance_to_user",
+    )
+    # kb.button(
+    #     text="",
+    #     callback_data=""
+    # )
+    kb.adjust(2)
+
+    return kb.as_markup()
