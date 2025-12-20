@@ -28,7 +28,7 @@ async def handle_admin_stats(message: Message):
         f"🔥 <b>Người dùng hoạt động hôm nay:</b> {today_active_users}\n"
     )
 
-    await message.answer(response, parse_mode="HTML", show_alert=True)
+    await message.answer(response, parse_mode="HTML")
 
 async def handle_admin_broadcast(message: Message, state: FSMContext):
     user_id = message.from_user.id
