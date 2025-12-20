@@ -1,4 +1,4 @@
-from aiogram.types import CallbackQuery
+from aiogram.types import CallbackQuery, Message
 from bot.config import ADMIN_ID
 from bot.database import db
 from aiogram.fsm.context import FSMContext
@@ -42,43 +42,43 @@ async def callback_send_message_to_user(callback: CallbackQuery, state: FSMConte
     await callback.answer()
     await state.set_state(SendMessageToUserState.user_id)
 
-async def receive_user_id_for_message(callback: CallbackQuery, state: FSMContext):
-    user_id = callback.from_user.id
+async def receive_user_id_for_message(message: Message, state: FSMContext):
+    user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
         return
 
     try:
-        target_user_id = int(callback.message.text.strip())
+        target_user_id = int(message.text.strip())
     except ValueError:
-        await callback.message.answer("❌ User ID không hợp lệ. Vui lòng nhập lại.")
+        await message.answer("❌ User ID không hợp lệ. Vui lòng nhập lại.")
         return
 
     await state.update_data(user_id=target_user_id)
-    await callback.message.answer("✉ Vui lòng nhập tin nhắn bạn muốn gửi đến người dùng này.")
+    await message.answer("✉ Vui lòng nhập tin nhắn bạn muốn gửi đến người dùng này.")
     await state.set_state(SendMessageToUserState.message)
 
-async def send_message_to_user(callback: CallbackQuery, state: FSMContext):
-    user_id = callback.from_user.id
+async def send_message_to_user(message: Message, state: FSMContext):
+    user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
         return
 
     data = await state.get_data()
     target_user_id = data.get("user_id")
 
     if not target_user_id:
-        await callback.message.answer("❌ Lỗi nội bộ: Không tìm thấy User ID mục tiêu.")
+        await message.answer("❌ Lỗi nội bộ: Không tìm thấy User ID mục tiêu.")
         return
 
-    send_success = await _send_message(callback.message.bot, target_user_id, callback.message.text)
+    send_success = await _send_message(message.bot, target_user_id, message.text)
 
     if send_success:
-        await callback.message.answer(f"✅ Tin nhắn đã được gửi đến User ID {target_user_id}.")
+        await message.answer(f"✅ Tin nhắn đã được gửi đến User ID {target_user_id}.")
     else:
-        await callback.message.answer(f"❌ Không thể gửi tin nhắn đến User ID {target_user_id}.")
+        await message.answer(f"❌ Không thể gửi tin nhắn đến User ID {target_user_id}.")
 
     await state.clear()
 
@@ -94,14 +94,14 @@ async def callback_admin_send_broadcast(callback: CallbackQuery, state: FSMConte
     await callback.answer()
     await state.set_state(SendMessageState.message)
 
-async def receive_broadcast_message(callback: CallbackQuery, state: FSMContext):
-    user_id = callback.from_user.id
+async def receive_broadcast_message(message: Message, state: FSMContext):
+    user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
         return
 
-    broadcast_text = callback.message.text
+    broadcast_text = message.text
     user_ids = await db.get_all_user_ids()
 
     success_count = 0
@@ -113,7 +113,7 @@ async def receive_broadcast_message(callback: CallbackQuery, state: FSMContext):
 
         results = await asyncio.gather(
             *[
-                _send_message(callback.message.bot, uid, broadcast_text)
+                _send_message(message.bot, uid, broadcast_text)
                 for uid in batch
             ],
             return_exceptions=False
@@ -125,7 +125,7 @@ async def receive_broadcast_message(callback: CallbackQuery, state: FSMContext):
         # nghỉ giữa các batch để tránh rate limit
         await asyncio.sleep(SLEEP_BETWEEN)
 
-    await callback.message.answer(
+    await message.answer(
         f"✅ Gửi hoàn tất!\n\n"
         f"📤 Thành công: {success_count}\n"
         f"❌ Thất bại: {fail_count}"
