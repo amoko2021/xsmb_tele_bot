@@ -86,10 +86,18 @@ async def change_page(callback: CallbackQuery, state: FSMContext):
     page = int(callback.data.split("_")[-1])
     data = await state.get_data()
 
+    # Nếu page không đổi thì không edit
+    if data.get("page") == page:
+        await callback.answer()
+        return
+
     await state.update_data(page=page)
 
     await callback.message.edit_reply_markup(
-        reply_markup=get_guess_number_keyboard(page=page, selected=data.get("selected"))
+        reply_markup=get_guess_number_keyboard(
+            page=page,
+            selected=data.get("selected")
+        )
     )
     await callback.answer()
 
