@@ -51,6 +51,7 @@ def register_handlers(router: Router):
     router.message.register(handle_text_xsmb_hom_nay, F.text == "🎯 Xổ số hôm nay", F.chat.type == ChatType.PRIVATE)
     router.message.register(handle_text_account, F.text == "Tài khoản", F.chat.type == ChatType.PRIVATE)
     router.message.register(handle_text_guess_number, F.text == "🎁Dự đoán XSMB", F.chat.type == ChatType.PRIVATE)
+    router.message.register(handle_invite, F.text == "Mời bạn bè nhận thưởng", F.chat.type == ChatType.PRIVATE)
 
     # Handle callback
     router.callback_query.register(check_channel, F.data.startswith("check_channel:"))

@@ -117,6 +117,7 @@ def get_reply_keyboard():
     layout.append(
         [KeyboardButton(text="🎯 Xổ số hôm nay"), KeyboardButton(text="🎁Dự đoán XSMB")]
     )
+    layout.append([KeyboardButton(text="Mời bạn bè nhận thưởng")])
     button = ReplyKeyboardBuilder(markup=layout)
 
     return button.as_markup(
