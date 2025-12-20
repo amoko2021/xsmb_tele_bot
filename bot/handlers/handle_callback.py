@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 from bot.utils import is_guess_time_over, validate_wallet_input, parse_withdraw_callback
 from asyncpg.exceptions import UniqueViolationError
 from bot.logger import get_logger
+from aiogram.exceptions import TelegramBadRequest
 
 logger = get_logger(__name__)
 
@@ -95,18 +96,33 @@ async def change_page(callback: CallbackQuery, state: FSMContext):
 
 async def pick_number(callback: CallbackQuery, state: FSMContext):
     number = callback.data.split("_")[-1]
-    data = await state.get_data()
 
+    data = await state.get_data()
     page = data.get("page", 0)
+    prev_selected = data.get("selected")
+
+    # Nếu bấm lại cùng số thì chỉ answer callback
+    if prev_selected == number:
+        await callback.answer(f"Bạn đã chọn số {number} rồi")
+        return
 
     await state.update_data(selected=number)
 
-    await callback.message.edit_reply_markup(
-        reply_markup=get_guess_number_keyboard(page=page, selected=number)
-    )
-    await callback.answer(f"Đã chọn số {number}")
+    try:
+        await callback.message.edit_reply_markup(
+            reply_markup=get_guess_number_keyboard(
+                page=page,
+                selected=number
+            )
+        )
+    except TelegramBadRequest as e:
+        if "message is not modified" not in str(e):
+            raise
 
-    logger.info(f"User {callback.from_user.id} selected guess number {number} on page {page}.")
+    await callback.answer(f"Đã chọn số {number}")
+    logger.info(
+        f"User {callback.from_user.id} selected guess number {number} on page {page}."
+    )
 
 
 async def confirm_guess(callback: CallbackQuery, state: FSMContext):
