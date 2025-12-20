@@ -2,6 +2,7 @@ import os
 import requests
 from datetime import datetime, time
 from zoneinfo import ZoneInfo
+from aiogram.exceptions import TelegramForbiddenError, TelegramBadRequest
 import aiohttp
 
 VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
@@ -85,3 +86,13 @@ def parse_withdraw_callback(data: str) -> tuple[int, int]:
         return int(parts[-2]), int(parts[-1])
     except (ValueError, IndexError):
         raise ValueError("Invalid withdraw callback data")
+
+async def _send_message(bot, uid, text):
+    try:
+        await bot.send_message(chat_id=uid, text=text)
+        return True
+    except (TelegramForbiddenError, TelegramBadRequest):
+        # user block bot / chat không tồn tại
+        return False
+    except Exception:
+        return False

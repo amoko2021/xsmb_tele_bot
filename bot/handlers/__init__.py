@@ -2,13 +2,7 @@ from aiogram import Router, F
 from aiogram.filters import CommandStart, Command
 from .handle_command import handle_start, handle_xsmb, handle_invite
 from .handle_command_admin import (
-    handle_admin_stats, 
-    handle_admin_broadcast,
     handle_admin_manager,
-    receive_broadcast_message,
-    input_user_id_for_message,
-    receive_user_id_for_message,
-    send_message_to_user
 )
 from .handle_callback import (
     check_channel,
@@ -28,6 +22,14 @@ from .handle_text import (
     handle_text_account,
     handle_text_guess_number,
 )
+from .handle_callback_admin import (
+    callback_send_message_to_user,
+    callback_admin_stats,
+    receive_user_id_for_message,
+    send_message_to_user,
+    callback_admin_send_broadcast,
+    receive_broadcast_message
+)
 from bot.states.wallet_state import ChangeWalletState
 from bot.states.send_message_state import SendMessageState
 from bot.states.send_message_to_user_state import SendMessageToUserState
@@ -38,12 +40,12 @@ def register_handlers(router: Router):
     # Handle command
     router.message.register(handle_start, CommandStart(), F.chat.type == ChatType.PRIVATE)
     router.message.register(handle_xsmb, Command("xsmb"))
-    router.message.register(input_user_id_for_message, Command("send_to_user"))
+    # router.message.register(input_user_id_for_message, Command("send_to_user"))
     # router.message.register(handle_test, Command("test"))
     router.message.register(handle_text_guess_number, Command("dudoan"), F.chat.type == ChatType.PRIVATE)
-    router.message.register(handle_admin_stats, Command("stats"))
+    # router.message.register(handle_admin_stats, Command("stats"))
     router.message.register(handle_invite, Command("invite"), F.chat.type == ChatType.PRIVATE)
-    router.message.register(handle_admin_broadcast, Command("broadcast"))
+    # router.message.register(handle_admin_broadcast, Command("broadcast"))
     router.message.register(handle_admin_manager, Command("admin"), F.chat.type == ChatType.PRIVATE)
 
     # Handle text
@@ -62,9 +64,9 @@ def register_handlers(router: Router):
     router.callback_query.register(confirm_withdraw, F.data == "withdraw_confirm")
     router.callback_query.register(admin_withdraw_confirm, F.data.startswith("admin_withdraw_confirm_to_"))
     router.callback_query.register(admin_withdraw_cancel, F.data.startswith("admin_withdraw_cancel_"))
-    router.callback_query.register(input_user_id_for_message, F.data == "admin_send_message_to_user")
-    router.callback_query.register(handle_admin_stats, F.data == "admin_user_statistics" )
-    router.callback_query.register(handle_admin_broadcast, F.data == "admin_broadcast_message")
+    router.callback_query.register(callback_send_message_to_user, F.data == "admin_send_message_to_user")
+    router.callback_query.register(callback_admin_stats, F.data == "admin_user_statistics" )
+    router.callback_query.register(callback_admin_send_broadcast, F.data == "admin_broadcast_message")
     #router.callback_query.register(input_user_id_for_message, F.data == "admin_check_user_info" )
     #router.callback_query.register(change_wallet, F.data == "admin_add_balance_to_user" )
 
