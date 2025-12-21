@@ -67,7 +67,7 @@ class Database:
 
             await conn.execute(
                 """
-                CREATE TABLE IF NOT EXIST minigame (
+                CREATE TABLE IF NOT EXISTS minigame (
                     id SERIAL PRIMARY KEY,
                     user_id BIGINT NOT NULL,
                     guess_number CHAR(2) NOT NULL,
@@ -88,7 +88,7 @@ class Database:
 
             await conn.execute(
                 """
-                CREATE TABLE IF NOT EXIST xsmb_result (
+                CREATE TABLE IF NOT EXISTS xsmb_result (
                     result_date DATE PRIMARY KEY,
                     win_number TEXT NOT NULL,
                     created_at TIMESTAMPTZ DEFAULT NOW()
@@ -108,7 +108,7 @@ class Database:
 
             await conn.execute(
                 """
-                CREATE TABLE IF NOT EXIST withdraw_requests (
+                CREATE TABLE IF NOT EXISTS withdraw_requests (
                 id SERIAL PRIMARY KEY,
                 user_id BIGINT NOT NULL,
                 amount NUMERIC(15,2) NOT NULL,
