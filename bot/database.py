@@ -78,7 +78,7 @@ class Database:
 
             await conn.execute(
                 """
-            CREATE UNIQUE INDEX unique_guess_per_day
+            CREATE UNIQUE INDEX IF NOT EXISTS unique_guess_per_day
             ON minigame (
                 user_id,
                 DATE(time_guess AT TIME ZONE 'Asia/Ho_Chi_Minh')
