@@ -32,16 +32,19 @@ class Database:
 
     async def create_tables(self):
         async with self.pool.acquire() as conn:
-            await conn.execute("""
+            await conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS users (
                     user_id BIGINT PRIMARY KEY,
                     balance FLOAT DEFAULT 0,
                     wallet TEXT DEFAULT '',
                     join_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 );
-            """)
+            """
+            )
 
-            await conn.execute("""
+            await conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS invites (
                     id SERIAL PRIMARY KEY,
                     invited_user_id BIGINT UNIQUE NOT NULL,
@@ -49,7 +52,72 @@ class Database:
                     rewarded BOOLEAN DEFAULT FALSE,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 );
-            """)
+            """
+            )
+
+            await conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS verify ( 
+                    user_id BIGINT PRIMARY KEY, 
+                    verified BOOLEAN DEFAULT FALSE, 
+                    pending_token TEXT 
+                    );
+            """
+            )
+
+            await conn.execute(
+                """
+                CREATE TABLE IF NOT EXIST minigame (
+                    id SERIAL PRIMARY KEY,
+                    user_id BIGINT NOT NULL,
+                    guess_number CHAR(2) NOT NULL,
+                    time_guess TIMESTAMP NOT NULL
+                );
+                """
+            )
+
+            await conn.execute(
+                """
+            CREATE UNIQUE INDEX unique_guess_per_day
+            ON minigame (
+                user_id,
+                (time_guess AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+            );
+            """
+            )
+
+            await conn.execute(
+                """
+                CREATE TABLE IF NOT EXIST xsmb_result (
+                    result_date DATE PRIMARY KEY,
+                    win_number TEXT NOT NULL,
+                    created_at TIMESTAMPTZ DEFAULT NOW()
+                );
+            """
+            )
+
+            await conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS user_activity (
+                user_id BIGINT,
+                active_date DATE,
+                PRIMARY KEY (user_id, active_date)
+            );
+            """
+            )
+
+            await conn.execute(
+                """
+                CREATE TABLE IF NOT EXIST withdraw_requests (
+                id SERIAL PRIMARY KEY,
+                user_id BIGINT NOT NULL,
+                amount NUMERIC(15,2) NOT NULL,
+                status VARCHAR(20) DEFAULT 'pending',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP
+            );
+            """
+            )
 
         print("Tables checked & created successfully!")
 
@@ -96,13 +164,11 @@ class Database:
                 balance,
                 wallet,
             )
-         
+
     async def get_all_user_ids(self):
         async with self.pool.acquire() as conn:
-            rows = await conn.fetch(
-                "SELECT user_id FROM users"
-            )
-            return [row["user_id"] for row in rows]            
+            rows = await conn.fetch("SELECT user_id FROM users")
+            return [row["user_id"] for row in rows]
 
     async def add_balance(self, user_id: int, amount: float) -> None:
         """Add balance to user account"""
@@ -239,14 +305,18 @@ class Database:
                 """,
                 date_str,
             )
-        
+
     async def add_invite_if_not_exists(self, uid, inviter_id):
         async with self.pool.acquire() as conn:
-            await conn.execute("""
+            await conn.execute(
+                """
                 INSERT INTO invites (invited_user_id, inviter_user_id)
                 VALUES ($1, $2)
                 ON CONFLICT (invited_user_id) DO NOTHING
-            """, uid, inviter_id)
+            """,
+                uid,
+                inviter_id,
+            )
 
     async def mark_withdraw_as_paid(self, withdraw_id: int) -> bool:
         """
@@ -264,12 +334,12 @@ class Database:
                 WHERE id = $1
                 AND status = 'pending'
                 """,
-                withdraw_id
+                withdraw_id,
             )
 
         # asyncpg trả về: 'UPDATE 1' hoặc 'UPDATE 0'
         return result.endswith("1")
-    
+
     async def mark_withdraw_as_canceled(self, withdraw_id: int) -> bool:
         """
         Đánh dấu yêu cầu rút tiền là đã hủy.
@@ -286,11 +356,11 @@ class Database:
                 WHERE id = $1
                 AND status = 'pending'
                 """,
-                withdraw_id
+                withdraw_id,
             )
 
         # asyncpg trả về: 'UPDATE 1' hoặc 'UPDATE 0'
-        return result.endswith("1")    
+        return result.endswith("1")
 
 
 db = Database()
