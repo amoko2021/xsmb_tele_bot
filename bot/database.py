@@ -81,7 +81,7 @@ class Database:
             CREATE UNIQUE INDEX unique_guess_per_day
             ON minigame (
                 user_id,
-                (time_guess AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+                DATE(time_guess AT TIME ZONE 'Asia/Ho_Chi_Minh')
             );
             """
             )
