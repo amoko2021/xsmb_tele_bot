@@ -34,12 +34,15 @@ from .handle_callback_admin import (
     callback_admin_add_balance_to_user,
     receive_id_to_add_balance,
     receive_amount_to_add,
+    callback_admin_send_paid_content_to_user,
+    send_paid_content_to_user,
 )
 from bot.states.wallet_state import ChangeWalletState
 from bot.states.send_message_state import SendMessageState
 from bot.states.send_message_to_user_state import SendMessageToUserState
 from bot.states.send_user_id_to_check_info import SendIdToCheckInfo
 from bot.states.send_amount_to_add import SendAmountToAdd
+from bot.states.send_paid_content_to_user import SendPaidContentToUserState
 from aiogram.enums import ChatType
 
 
@@ -111,6 +114,10 @@ def register_handlers(router: Router):
     router.callback_query.register(
         callback_admin_add_balance_to_user, F.data == "admin_add_balance_to_user"
     )
+    router.callback_query.register(
+        callback_admin_send_paid_content_to_user,
+        F.data == "admin_send_paid_content_to_user",
+    )
 
     # Handle input
     router.message.register(receive_wallet, ChangeWalletState.waiting_for_wallet)
@@ -120,3 +127,4 @@ def register_handlers(router: Router):
     router.message.register(receive_user_id_to_check_info, SendIdToCheckInfo.user_id)
     router.message.register(receive_id_to_add_balance, SendAmountToAdd.user_id)
     router.message.register(receive_amount_to_add, SendAmountToAdd.amount)
+    router.message.register(send_paid_content_to_user, SendPaidContentToUserState.user_id)

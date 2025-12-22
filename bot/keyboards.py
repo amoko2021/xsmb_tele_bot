@@ -235,6 +235,10 @@ def get_admin_manager_keyboard():
     #     text="",
     #     callback_data=""
     # )
+    kb.button(
+        text="Paid content",
+        callback_data="admin_send_paid_content_to_user",
+    )
     kb.adjust(2)
 
     return kb.as_markup()
