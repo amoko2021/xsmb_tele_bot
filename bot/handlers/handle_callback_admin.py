@@ -292,7 +292,7 @@ async def send_paid_content_to_user(message: Message, state: FSMContext):
         filename="python-logo.png"
     )    
 
-    message.bot.send_paid_media(
+    await message.bot.send_paid_media(
         chat_id=target_user_id,
         star_count=1,
         media=[
