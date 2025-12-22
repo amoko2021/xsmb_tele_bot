@@ -3,6 +3,7 @@ from bot.config import ADMIN_ID
 from bot.database import db
 from aiogram.fsm.context import FSMContext
 from aiogram.enums import InputMediaType
+from aiogram.methods import GetChat
 from bot.states.send_message_to_user_state import SendMessageToUserState
 from bot.states.send_message_state import SendMessageState
 from bot.states.send_user_id_to_check_info import SendIdToCheckInfo
@@ -165,6 +166,8 @@ async def receive_user_id_to_check_info(message: Message, state: FSMContext):
 
     user_info = await db.get_user_data(target_user_id)
 
+    bs = await message.bot.get_chat(chat_id=target_user_id)
+
     if not user_info:
         await message.answer(f"❌ Không tìm thấy thông tin cho User ID {target_user_id}.")
     else:
@@ -174,6 +177,7 @@ async def receive_user_id_to_check_info(message: Message, state: FSMContext):
             f"Số dư: {user_info['balance']} VND\n"
             f"Ví: {user_info['wallet']}\n"
             f"Ngày tham gia: {user_info['join_date']}\n"
+            f"{bs}"
         )
         await message.answer(response)
 
