@@ -295,6 +295,14 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
         "💸 Tiền sẽ được chuyển trong vòng 24 giờ."
     )
 
+    parts = [p.strip() for p in user_data['wallet'].split("-")]
+
+    # Phải có đúng 3 phần
+    if len(parts) != 3:
+        return False
+
+    name, account_number, bank = parts
+
     # send notification to admin
     await callback.bot.send_message(
         ADMIN_ID,
@@ -302,9 +310,10 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
         f"🆔 User ID: {user_id}\n"
         f"#️⃣ Mã yêu cầu: #{withdraw_id}\n"
         f"💰 Số tiền: {withdraw_amount:,} VNĐ\n"
-        f"📥 Ví nhận thưởng: {user_data['wallet']}\n"
+        f"📥 Ví nhận thưởng: {name} - <code>{account_number}</code> - {bank}\n"
         f"⏰ Thời gian: {datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).strftime('%Y-%m-%d %H:%M:%S')}",
         reply_markup=get_admin_confirm_pay_keyboard(user_id, withdraw_id),
+        parse_mode="HTML"
     )
 
     await state.clear()
