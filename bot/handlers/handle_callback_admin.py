@@ -281,7 +281,7 @@ async def send_paid_content_to_user(message: Message, state: FSMContext):
         return
 
     data = await state.get_data()
-    target_user_id = data.get("user_id")
+    target_user_id = int(message.text.strip())
 
     if not target_user_id:
         await message.answer("❌ Lỗi nội bộ: Không tìm thấy User ID mục tiêu.")
