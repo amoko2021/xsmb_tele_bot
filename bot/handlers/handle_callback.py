@@ -45,7 +45,9 @@ async def check_channel(callback: CallbackQuery):
         await callback.message.answer(
             "⚠️ Không thể kiểm tra trạng thái của bạn. Vui lòng thử lại sau"
         )
-        logger.error(f"Error checking channel membership for user {user_id}: {e}", exc_info=True)
+        logger.error(
+            f"Error checking channel membership for user {user_id}: {e}", exc_info=True
+        )
 
     await callback.answer()  # bắt buộc để đóng "loading animation" trên nút
 
@@ -94,10 +96,7 @@ async def change_page(callback: CallbackQuery, state: FSMContext):
     await state.update_data(page=page)
 
     await callback.message.edit_reply_markup(
-        reply_markup=get_guess_number_keyboard(
-            page=page,
-            selected=data.get("selected")
-        )
+        reply_markup=get_guess_number_keyboard(page=page, selected=data.get("selected"))
     )
     await callback.answer()
 
@@ -121,10 +120,7 @@ async def pick_number(callback: CallbackQuery, state: FSMContext):
 
     try:
         await callback.message.edit_reply_markup(
-            reply_markup=get_guess_number_keyboard(
-                page=page,
-                selected=number
-            )
+            reply_markup=get_guess_number_keyboard(page=page, selected=number)
         )
     except TelegramBadRequest as e:
         if "message is not modified" not in str(e):
@@ -142,7 +138,9 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
         await callback.answer(
             "⏰ Đã quá 18:00!\nKhông thể xác nhận dự đoán.", show_alert=True
         )
-        logger.warning(f"User {callback.from_user.id} attempted to confirm guess after cutoff time.")
+        logger.warning(
+            f"User {callback.from_user.id} attempted to confirm guess after cutoff time."
+        )
         return
 
     user_id = callback.from_user.id
@@ -155,8 +153,10 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
         # xoá keyboard cũ để tránh bấm tiếp
         await callback.message.edit_reply_markup(reply_markup=None)
         await state.clear()
-        
-        logger.warning(f"User {user_id} attempted to confirm guess but has already guessed today.")
+
+        logger.warning(
+            f"User {user_id} attempted to confirm guess but has already guessed today."
+        )
         return
 
     data = await state.get_data()
@@ -164,7 +164,9 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
 
     if not number:
         await callback.answer("⚠️ Vui lòng chọn số trước!", show_alert=True)
-        logger.warning(f"User {user_id} attempted to confirm guess without selecting a number.")
+        logger.warning(
+            f"User {user_id} attempted to confirm guess without selecting a number."
+        )
         return
 
     time_guess = datetime.now(timezone.utc)
@@ -179,7 +181,9 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
         await callback.answer("❌ Bạn đã dự đoán hôm nay rồi!", show_alert=True)
         await callback.message.edit_reply_markup(reply_markup=None)
         await state.clear()
-        logger.warning(f"User {user_id} attempted to confirm guess but has already guessed today (UniqueViolation).")
+        logger.warning(
+            f"User {user_id} attempted to confirm guess but has already guessed today (UniqueViolation)."
+        )
         return
 
     # ✅ Thành công
@@ -210,7 +214,9 @@ async def withdraw_money(callback: CallbackQuery, state: FSMContext):
         await callback.answer(
             "❌ Số dư tối thiểu để rút là 10.000 VNĐ!", show_alert=True
         )
-        logger.warning(f"User {user_id} attempted to withdraw with insufficient balance ({balance} VNĐ).")
+        logger.warning(
+            f"User {user_id} attempted to withdraw with insufficient balance ({balance} VNĐ)."
+        )
         return
 
     await state.set_state(AmountState.amount)
@@ -251,7 +257,9 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
 
     if not amount:
         await callback.answer("⚠️ Vui lòng chọn số tiền trước!", show_alert=True)
-        logger.warning(f"User {user_id} attempted to confirm withdraw without selecting an amount.")
+        logger.warning(
+            f"User {user_id} attempted to confirm withdraw without selecting an amount."
+        )
         return
 
     withdraw_amount = amount * 1000
@@ -295,10 +303,13 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
         "💸 Tiền sẽ được chuyển trong vòng 24 giờ."
     )
 
-    parts = [p.strip() for p in user_data['wallet'].split("-")]
+    parts = [p.strip() for p in user_data["wallet"].split("-")]
 
     # Phải có đúng 3 phần
     if len(parts) != 3:
+        await callback.answer(
+            "❌ Ví không hợp lệ. Vui lòng cập nhật lại ví rút tiền.", show_alert=True
+        )
         return False
 
     name, account_number, bank = parts
@@ -313,7 +324,7 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
         f"📥 Ví nhận thưởng: {name} - <code>{account_number}</code> - {bank}\n"
         f"⏰ Thời gian: {datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).strftime('%Y-%m-%d %H:%M:%S')}",
         reply_markup=get_admin_confirm_pay_keyboard(user_id, withdraw_id),
-        parse_mode="HTML"
+        parse_mode="HTML",
     )
 
     await state.clear()
@@ -322,13 +333,12 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
 
 async def admin_withdraw_confirm(callback: CallbackQuery):
     user_id, withdraw_id = parse_withdraw_callback(callback.data)
-    
+
     success = await db.mark_withdraw_as_paid(withdraw_id)
 
     if not success:
         await callback.answer(
-            "❌ Yêu cầu này đã được xử lý hoặc không tồn tại",
-            show_alert=True
+            "❌ Yêu cầu này đã được xử lý hoặc không tồn tại", show_alert=True
         )
         return
 
@@ -339,6 +349,7 @@ async def admin_withdraw_confirm(callback: CallbackQuery):
 
     await callback.answer("✔️ Đã xác nhận trả tiền")
 
+
 async def admin_withdraw_cancel(callback: CallbackQuery):
     user_id, withdraw_id = parse_withdraw_callback(callback.data)
 
@@ -346,18 +357,17 @@ async def admin_withdraw_cancel(callback: CallbackQuery):
 
     if not success:
         await callback.answer(
-            "❌ Yêu cầu này đã được xử lý hoặc không tồn tại",
-            show_alert=True
+            "❌ Yêu cầu này đã được xử lý hoặc không tồn tại", show_alert=True
         )
         return
-    
+
     # await db.add_balance(user_id, )
 
     await callback.message.edit_text("❌ Yêu cầu rút tiền đã bị hủy.")
     await callback.bot.send_message(
-        user_id, 
+        user_id,
         f"❌ Yêu cầu rút tiền của bạn đã bị hủy bởi quản trị viên.\n"
-        f"Vui lòng cập nhật lại tài khoản rút tiền theo đúng format"
+        f"Vui lòng cập nhật lại tài khoản rút tiền theo đúng format",
     )
 
     await callback.answer("✔️ Đã hủy yêu cầu rút tiền")
