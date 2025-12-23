@@ -231,13 +231,13 @@ def get_admin_manager_keyboard():
         text="Cộng tiền",
         callback_data="admin_add_balance_to_user",
     )
-    # kb.button(
-    #     text="",
-    #     callback_data=""
-    # )
     kb.button(
         text="Paid content",
         callback_data="admin_send_paid_content_to_user",
+    )
+    kb.button(
+        text="Paid content to all",
+        callback_data="admin_send_paid_content_to_all",
     )
     kb.adjust(2)
 

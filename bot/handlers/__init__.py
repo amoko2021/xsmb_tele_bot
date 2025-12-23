@@ -39,14 +39,17 @@ from .handle_callback_admin import (
     receive_file_id_for_paid_content,
     receive_caption_for_paid_content,
     receive_amount_for_paid_content,
-
+    callback_admin_send_paid_content_to_all,
+    receive_file_id_for_paid_content_all,
+    receive_caption_for_paid_content_all,
+    receive_amount_for_paid_content_all,
 )
 from bot.states.wallet_state import ChangeWalletState
 from bot.states.send_message_state import SendMessageState
 from bot.states.send_message_to_user_state import SendMessageToUserState
 from bot.states.send_user_id_to_check_info import SendIdToCheckInfo
 from bot.states.send_amount_to_add import SendAmountToAdd
-from bot.states.send_paid_content_to_user import SendPaidContentToUserState
+from bot.states.send_paid_content_to_all_state import SendPaidContentToAllState
 from aiogram.enums import ChatType
 
 
@@ -122,6 +125,10 @@ def register_handlers(router: Router):
         callback_admin_send_paid_content_to_user,
         F.data == "admin_send_paid_content_to_user",
     )
+    router.callback_query.register(
+        callback_admin_send_paid_content_to_all,
+        F.data == "admin_send_paid_content_to_all",
+    )
 
     # Handle input
     router.message.register(receive_wallet, ChangeWalletState.waiting_for_wallet)
@@ -135,3 +142,6 @@ def register_handlers(router: Router):
     router.message.register(receive_file_id_for_paid_content, SendPaidContentToUserState.file_id)
     router.message.register(receive_caption_for_paid_content, SendPaidContentToUserState.caption)
     router.message.register(receive_amount_for_paid_content, SendPaidContentToUserState.amount)
+    router.message.register(receive_file_id_for_paid_content_all, SendPaidContentToAllState.file_id)
+    router.message.register(receive_caption_for_paid_content_all, SendPaidContentToAllState.caption)
+    router.message.register(receive_amount_for_paid_content_all, SendPaidContentToAllState.amount)

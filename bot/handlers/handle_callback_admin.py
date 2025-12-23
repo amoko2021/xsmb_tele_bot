@@ -8,7 +8,7 @@ from bot.states.send_message_to_user_state import SendMessageToUserState
 from bot.states.send_message_state import SendMessageState
 from bot.states.send_user_id_to_check_info import SendIdToCheckInfo
 from bot.states.send_amount_to_add import SendAmountToAdd
-from bot.states.send_paid_content_to_user import SendPaidContentToUserState
+from bot.states.send_paid_content_to_all_state import SendPaidContentToAllState
 from bot.utils import _send_message
 import asyncio
 
@@ -335,6 +335,109 @@ async def receive_amount_for_paid_content(message: Message, state: FSMContext):
             )
         ],
         caption = caption
+    )
+
+    await state.clear()
+
+#Callback to send paid content to all users
+async def callback_admin_send_paid_content_to_all(callback: CallbackQuery, state: FSMContext):
+    user_id = callback.from_user.id
+
+    if user_id != ADMIN_ID:
+        await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await callback.answer()
+        return
+
+    await callback.message.answer("📸 Vui lòng gửi ảnh cho nội dung trả phí.")
+    await callback.answer()
+    await state.set_state(SendPaidContentToAllState.file_id)
+
+async def receive_file_id_for_paid_content_all(message: Message, state: FSMContext):
+    user_id = message.from_user.id
+
+    if user_id != ADMIN_ID:
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        return
+
+    if not message.photo:
+        await message.answer("❌ Vui lòng gửi một ảnh.")
+        return
+
+    file_id = message.photo[-1].file_id
+
+    await state.update_data(file_id=file_id)
+    await message.answer("✉ Vui lòng nhập tin nhắn kèm theo nội dung trả phí.")
+    await state.set_state(SendPaidContentToAllState.caption)
+
+async def receive_caption_for_paid_content_all(message: Message, state: FSMContext):
+    user_id = message.from_user.id
+
+    if user_id != ADMIN_ID:
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        return
+
+    await state.update_data(caption=message.text)
+    await message.answer("💰 Vui lòng nhập số tiền yêu cầu để truy cập nội dung trả phí.")
+    await state.set_state(SendPaidContentToAllState.amount)
+
+async def receive_amount_for_paid_content_all(message: Message, state: FSMContext):
+    user_id = message.from_user.id
+
+    if user_id != ADMIN_ID:
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        return
+
+    try:
+        amount = int(message.text.strip())
+        if amount <= 0:
+            raise ValueError
+    except ValueError:
+        await message.answer("❌ Số tiền không hợp lệ. Vui lòng nhập lại.")
+        return
+
+    data = await state.get_data()
+    file_id = data.get("file_id")
+    caption = data.get("caption")
+
+    if not file_id:
+        await message.answer("❌ Lỗi nội bộ: Không tìm thấy file ID.")
+        return
+
+    user_ids = await db.get_all_user_ids()
+
+    success_count = 0
+    fail_count = 0
+
+    # Chia batch
+    for i in range(0, len(user_ids), BATCH_SIZE):
+        batch = user_ids[i:i + BATCH_SIZE]
+
+        for uid in batch:
+            try:
+                await message.bot.send_paid_media(
+                    chat_id=uid,
+                    star_count=amount,
+                    media=[
+                        InputPaidMediaPhoto(
+                            type=InputMediaType.PHOTO,
+                            media=file_id,
+                            show_caption_above_media=True
+                        )
+                    ],
+                    caption=caption
+                )
+                success_count += 1
+            except Exception as e:
+                fail_count += 1
+                print(f"Failed to send to {uid}: {e}")
+
+        # nghỉ giữa các batch để tránh rate limit
+        await asyncio.sleep(SLEEP_BETWEEN)
+
+    await message.answer(
+        f"✅ Gửi nội dung trả phí hoàn tất!\n\n"
+        f"📤 Thành công: {success_count}\n"
+        f"❌ Thất bại: {fail_count}"
     )
 
     await state.clear()
