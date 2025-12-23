@@ -35,7 +35,10 @@ from .handle_callback_admin import (
     receive_id_to_add_balance,
     receive_amount_to_add,
     callback_admin_send_paid_content_to_user,
+    receive_user_id_for_paid_content,
+    receive_file_id_for_paid_content,
     send_paid_content_to_user,
+
 )
 from bot.states.wallet_state import ChangeWalletState
 from bot.states.send_message_state import SendMessageState
@@ -127,4 +130,6 @@ def register_handlers(router: Router):
     router.message.register(receive_user_id_to_check_info, SendIdToCheckInfo.user_id)
     router.message.register(receive_id_to_add_balance, SendAmountToAdd.user_id)
     router.message.register(receive_amount_to_add, SendAmountToAdd.amount)
-    router.message.register(send_paid_content_to_user, SendPaidContentToUserState.user_id)
+    router.message.register(receive_user_id_for_paid_content, SendPaidContentToUserState.user_id)
+    router.message.register(receive_file_id_for_paid_content, SendPaidContentToUserState.file_id)
+    router.message.register(send_paid_content_to_user, SendPaidContentToUserState.message)
