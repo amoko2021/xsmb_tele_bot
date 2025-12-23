@@ -174,10 +174,11 @@ async def receive_user_id_to_check_info(message: Message, state: FSMContext):
         response = (
             f"👤 Thông tin người dùng:\n\n"
             f"User ID: {user_info['user_id']}\n"
+            f"Tên: {bs.first_name if bs.first_name else ''} {bs.last_name if bs.last_name else ''}\n"
+            f"Username: @{bs.username if bs.username else 'Không có'}\n"
             f"Số dư: {user_info['balance']} VND\n"
             f"Ví: {user_info['wallet']}\n"
             f"Ngày tham gia: {user_info['join_date']}\n"
-            f"{bs}"
         )
         await message.answer(response)
 
