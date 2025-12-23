@@ -293,20 +293,32 @@ async def receive_file_id_for_paid_content(message: Message, state: FSMContext):
 
     await state.update_data(file_id=file_id)
     await message.answer("✉ Vui lòng nhập tin nhắn kèm theo nội dung trả phí.")
-    await state.set_state(SendPaidContentToUserState.message)
+    await state.set_state(SendPaidContentToUserState.caption)
 
-async def send_paid_content_to_user(message: Message, state: FSMContext):
+async def receive_caption_for_paid_content(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
         await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
         return
-    
-    caption = message.text
+
+    await state.update_data(caption=message.text)
+    await message.answer("✉ Vui lòng nhập số tiền yêu cầu để truy cập nội dung trả phí.")
+    await state.set_state(SendPaidContentToUserState.amount)
+
+async def receive_amount_for_paid_content(message: Message, state: FSMContext):
+    user_id = message.from_user.id
+
+    if user_id != ADMIN_ID:
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        return
+
+    amount = int(message.text.strip())
 
     data = await state.get_data()
     target_user_id = data.get("user_id")
     file_id = data.get("file_id")
+    caption = data.get("caption")
 
     if not target_user_id:
         await message.answer("❌ Lỗi nội bộ: Không tìm thấy User ID mục tiêu.")
@@ -314,7 +326,7 @@ async def send_paid_content_to_user(message: Message, state: FSMContext):
 
     await message.bot.send_paid_media(
         chat_id=target_user_id,
-        star_count=1,
+        star_count=amount,
         media=[
             InputPaidMediaPhoto(
                 type=InputMediaType.PHOTO,
