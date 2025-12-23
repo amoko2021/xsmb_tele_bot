@@ -9,6 +9,7 @@ from bot.states.send_message_state import SendMessageState
 from bot.states.send_user_id_to_check_info import SendIdToCheckInfo
 from bot.states.send_amount_to_add import SendAmountToAdd
 from bot.states.send_paid_content_to_all_state import SendPaidContentToAllState
+from bot.states.send_paid_content_to_user import SendPaidContentToUserState
 from bot.utils import _send_message
 import asyncio
 
