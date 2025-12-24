@@ -119,6 +119,13 @@ class Database:
             """
             )
 
+            # Add language column to users table if it doesn't exist
+            await conn.execute(
+                """
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS language TEXT DEFAULT 'vi';
+                """
+            )
+
         print("Tables checked & created successfully!")
 
     async def check_user_exist(self, user_id: int) -> bool:
@@ -133,7 +140,7 @@ class Database:
         """Retrieve user data as a dictionary"""
         async with self.pool.acquire() as conn:
             row = await conn.fetchrow(
-                "SELECT user_id, balance, wallet, join_at FROM users WHERE user_id = $1",
+                "SELECT user_id, balance, wallet, join_at, language FROM users WHERE user_id = $1",
                 user_id,
             )
         if row:
@@ -142,8 +149,17 @@ class Database:
                 "balance": row["balance"],
                 "wallet": row["wallet"],
                 "join_date": row["join_at"].strftime("%Y-%m-%d"),
+                "language": row["language"],
             }
         return None
+
+    async def update_user_language(self, user_id: int, language: str) -> None:
+        """Update user's language preference"""
+        async with self.pool.acquire() as conn:
+            await conn.execute(
+                "UPDATE users SET language = $1 WHERE user_id = $2",
+                language, user_id
+            )
 
     async def get_total_users(self) -> int:
         async with self.pool.acquire() as conn:

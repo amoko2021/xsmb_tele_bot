@@ -77,7 +77,16 @@
       "withdraw_declined_security_admin": "✔️ Đã từ chối yêu cầu rút tiền với lý do bảo mật",
       "send_photo_paid_content": "📸 Vui lòng gửi ảnh cho nội dung trả phí.",
       "send_photo_only": "❌ Vui lòng gửi một ảnh.",
-      "internal_error_no_file_id": "❌ Lỗi nội bộ: Không tìm thấy file ID."
+      "internal_error_no_file_id": "❌ Lỗi nội bộ: Không tìm thấy file ID.",
+      "settings": "⚙️ Cài đặt",
+      "language_settings": "🌐 Ngôn ngữ",
+      "choose_language": "Chọn ngôn ngữ:",
+      "vietnamese": "🇻🇳 Tiếng Việt",
+      "english": "🇺🇸 English",
+      "language_changed": "✅ Đã thay đổi ngôn ngữ thành {language}",
+      "settings_menu": "⚙️ <b>Cài đặt bot</b>\n\nChọn một tùy chọn:",
+      "select_language": "🌐 <b>Chọn ngôn ngữ</b>\n\nChọn ngôn ngữ bạn muốn sử dụng:",
+      "language_updated": "Ngôn ngữ đã được cập nhật!"
     },
     "buttons": {
       "join_channel": "Tham gia channel để sử dụng bot",
@@ -105,7 +114,8 @@
       "add_balance": "Cộng tiền",
       "paid_content": "Paid content",
       "paid_content_all": "Paid content to all",
-      "send_channel_join_message": "Gửi tin nhắn tham gia channel"
+      "send_channel_join_message": "Gửi tin nhắn tham gia channel",
+      "language": "🌐 Ngôn ngữ"
     }
   },
   "en": {
@@ -185,7 +195,16 @@
       "withdraw_declined_security_admin": "✔️ Withdrawal request declined for security reasons",
       "send_photo_paid_content": "📸 Please send a photo for paid content.",
       "send_photo_only": "❌ Please send a photo only.",
-      "internal_error_no_file_id": "❌ Internal error: File ID not found."
+      "internal_error_no_file_id": "❌ Internal error: File ID not found.",
+      "settings": "⚙️ Settings",
+      "language_settings": "🌐 Language",
+      "choose_language": "Choose language:",
+      "vietnamese": "🇻🇳 Vietnamese",
+      "english": "🇺🇸 English",
+      "language_changed": "✅ Language changed to {language}",
+      "settings_menu": "⚙️ <b>Bot Settings</b>\n\nChoose an option:",
+      "select_language": "🌐 <b>Select Language</b>\n\nChoose the language you want to use:",
+      "language_updated": "Language has been updated!"
     },
     "buttons": {
       "join_channel": "Join channel to use the bot",
@@ -213,7 +232,8 @@
       "add_balance": "Add balance",
       "paid_content": "Paid content",
       "paid_content_all": "Paid content to all",
-      "send_channel_join_message": "Send channel join message"
+      "send_channel_join_message": "Send channel join message",
+      "language": "🌐 Language"
     }
   }
 }

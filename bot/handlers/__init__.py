@@ -19,11 +19,15 @@ from .handle_callback import (
     admin_withdraw_decline,
     admin_withdraw_decline_privacy,
     receive_decline_reason,
+    settings_callback,
+    language_callback,
+    switch_language_callback,
 )
 from .handle_text import (
     handle_text_xsmb_hom_nay,
     handle_text_account,
     handle_text_guess_number,
+    handle_text_settings,
 )
 from .handle_callback_admin import (
     callback_send_message_to_user,
@@ -94,6 +98,11 @@ def register_handlers(router: Router):
         F.text == "Mời bạn bè nhận thưởng",
         F.chat.type == ChatType.PRIVATE,
     )
+    router.message.register(
+        handle_text_settings,
+        F.text == "⚙️ Cài đặt",
+        F.chat.type == ChatType.PRIVATE,
+    )
 
     # Handle callback
     router.callback_query.register(check_channel, F.data.startswith("check_channel:"))
@@ -142,6 +151,9 @@ def register_handlers(router: Router):
         callback_admin_send_paid_content_to_all,
         F.data == "admin_send_paid_content_to_all",
     )
+    router.callback_query.register(settings_callback, F.data == "settings")
+    router.callback_query.register(language_callback, F.data == "settings_language")
+    router.callback_query.register(switch_language_callback, F.data.startswith("lang_"))
 
     # Handle input
     router.message.register(receive_wallet, ChangeWalletState.waiting_for_wallet)

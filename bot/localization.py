@@ -58,6 +58,31 @@ class Localization:
         except (KeyError, ValueError):
             return value
 
+    def get_text_for_user(self, user_id: int, key: str, **kwargs) -> str:
+        """
+        Get localized text for a specific user based on their language preference
+
+        Args:
+            user_id: Telegram user ID
+            key: Dot-separated key like "messages.welcome"
+            **kwargs: Format string arguments
+
+        Returns:
+            Localized and formatted text
+        """
+        from bot.database import db  # Import here to avoid circular imports
+
+        try:
+            user_data = db.get_user_data(user_id)
+            if user_data and 'language' in user_data:
+                language = user_data['language']
+            else:
+                language = self._default_language
+        except Exception:
+            language = self._default_language
+
+        return self.get_text(key, language, **kwargs)
+
     def set_default_language(self, language: str):
         """Set the default language"""
         self._default_language = language
@@ -77,6 +102,10 @@ locales = Localization()
 def _(key: str, language: str = None, **kwargs) -> str:
     """Shortcut function for getting localized text"""
     return locales.get_text(key, language, **kwargs)
+
+def _user(user_id: int, key: str, **kwargs) -> str:
+    """Shortcut function for getting localized text for a specific user"""
+    return locales.get_text_for_user(user_id, key, **kwargs)
 
 def set_language(language: str):
     """Set default language"""

@@ -5,12 +5,13 @@ from bot.keyboards import (
     get_results_keyboard,
     get_change_wallet_keyboard,
     get_guess_number_keyboard,
+    get_settings_keyboard,
 )
 from bot.utils import is_guess_time_over, get_xsmb_data
 from aiogram.fsm.context import FSMContext
 from bot.states.guess_number_state import GuessState
 from bot.logger import get_logger
-from bot.localization import _
+from bot.localization import _, _user
 
 logger = get_logger(__name__)
 
@@ -88,3 +89,14 @@ async def handle_text_guess_number(message: Message, state: FSMContext):
         _("messages.select_number"), reply_markup=get_guess_number_keyboard()
     )
     logger.info(f"User {user_id} started the number guessing process.")
+
+
+async def handle_text_settings(message: Message):
+    """Handle settings button press"""
+    await db.mark_user_active_today(message.from_user.id)
+
+    user_id = message.from_user.id
+    await message.answer(
+        _user(user_id, "messages.settings_menu"),
+        reply_markup=get_settings_keyboard(user_id)
+    )

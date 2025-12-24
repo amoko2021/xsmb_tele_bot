@@ -10,6 +10,8 @@ from aiogram import F
 from bot.keyboards import (
     get_guess_number_keyboard,
     get_amount_withdraw_keyboard,
+    get_settings_keyboard,
+    get_language_keyboard,
 )
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -17,7 +19,7 @@ from bot.utils import is_guess_time_over, validate_wallet_input, parse_withdraw_
 from asyncpg.exceptions import UniqueViolationError
 from bot.logger import get_logger
 from aiogram.exceptions import TelegramBadRequest
-from bot.localization import _
+from bot.localization import _, _user
 
 logger = get_logger(__name__)
 
@@ -430,3 +432,40 @@ async def receive_decline_reason(message: Message, state: FSMContext):
 
     await message.answer(_("messages.withdraw_declined_admin", user_id=target_user_id, reason=reason))
     await state.clear()
+
+
+# Settings and Language handlers
+async def settings_callback(callback: CallbackQuery):
+    """Handle settings button callback"""
+    user_id = callback.from_user.id
+    await callback.message.edit_text(
+        _user(user_id, "messages.settings_menu"),
+        reply_markup=get_settings_keyboard(user_id)
+    )
+    await callback.answer()
+
+
+async def language_callback(callback: CallbackQuery):
+    """Handle language selection callback"""
+    user_id = callback.from_user.id
+    await callback.message.edit_text(
+        _user(user_id, "messages.select_language"),
+        reply_markup=get_language_keyboard(user_id)
+    )
+    await callback.answer()
+
+
+async def switch_language_callback(callback: CallbackQuery):
+    """Handle language switching callback"""
+    user_id = callback.from_user.id
+    language = callback.data.split("_")[-1]  # Extract language from callback data like "lang_en" or "lang_vi"
+
+    # Update user's language preference in database
+    await db.update_user_language(user_id, language)
+
+    # Send confirmation and return to settings menu
+    await callback.message.edit_text(
+        _user(user_id, "messages.language_changed"),
+        reply_markup=get_settings_keyboard(user_id)
+    )
+    await callback.answer(_user(user_id, "messages.language_updated"))

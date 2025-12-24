@@ -135,7 +135,7 @@ def get_reply_keyboard():
     layout.append(
         [KeyboardButton(text="🎯 Xổ số hôm nay"), KeyboardButton(text="🎁Dự đoán XSMB")]
     )
-    layout.append([KeyboardButton(text="Mời bạn bè nhận thưởng")])
+    layout.append([KeyboardButton(text="Mời bạn bè nhận thưởng"), KeyboardButton(text="⚙️ Cài đặt")])
     button = ReplyKeyboardBuilder(markup=layout)
 
     return button.as_markup(
@@ -153,6 +153,36 @@ def get_change_wallet_keyboard():
         InlineKeyboardButton(
             text="Rút tiền",
             callback_data="withdraw",
+        ),
+    )
+    button.adjust(1)
+    return button.as_markup()
+
+
+def get_settings_keyboard(user_id: int):
+    from bot.localization import _user
+    button = InlineKeyboardBuilder()
+    button.add(
+        InlineKeyboardButton(
+            text=_user(user_id, "buttons.language"),
+            callback_data="settings_language",
+        ),
+    )
+    button.adjust(1)
+    return button.as_markup()
+
+
+def get_language_keyboard(user_id: int):
+    from bot.localization import _user
+    button = InlineKeyboardBuilder()
+    button.add(
+        InlineKeyboardButton(
+            text=_user(user_id, "buttons.vietnamese"),
+            callback_data="lang_vi",
+        ),
+        InlineKeyboardButton(
+            text=_user(user_id, "buttons.english"),
+            callback_data="lang_en",
         ),
     )
     button.adjust(1)
