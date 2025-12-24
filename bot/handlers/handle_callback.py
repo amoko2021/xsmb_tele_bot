@@ -206,7 +206,7 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
         logger.info(f"User {user_id} successfully confirmed guess number {number}.")
     except UniqueViolationError:
         # 🔥 chống double-click / double-message
-        await callback.answer("❌ Bạn đã dự đoán hôm nay rồi!", show_alert=True)
+        await callback.answer(_("messages.already_guessed_today"), show_alert=True)
         await callback.message.edit_reply_markup(reply_markup=None)
         await state.clear()
         logger.warning(
@@ -345,7 +345,7 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
     )
 
     await state.clear()
-    await callback.answer("✔️ Thành công")
+    await callback.answer(_("messages.success"))
 
 
 async def admin_withdraw_confirm(callback: CallbackQuery):
@@ -364,7 +364,7 @@ async def admin_withdraw_confirm(callback: CallbackQuery):
         user_id, _("messages.withdraw_success_user")
     )
 
-    await callback.answer("✔️ Đã xác nhận trả tiền")
+    await callback.answer(_("messages.withdraw_confirmed_payment"))
 
 
 async def admin_withdraw_decline(callback: CallbackQuery, state: FSMContext):
@@ -395,7 +395,7 @@ async def admin_withdraw_decline_privacy(callback: CallbackQuery):
         _("messages.withdraw_declined_security_user")
     )
 
-    await callback.answer("✔️ Đã từ chối yêu cầu rút tiền với lý do bảo mật")
+    await callback.answer(_("messages.withdraw_declined_security_admin"))
 
 
 async def receive_decline_reason(message: Message, state: FSMContext):

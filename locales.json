@@ -71,7 +71,13 @@
       "enter_channel_join_message": "📢 Vui lòng gửi tin nhắn tham gia channel bạn muốn gửi đến tất cả người dùng.",
       "user_not_found": "❌ Không tìm thấy thông tin cho User ID {user_id}.",
       "enter_user_id_add_balance": "Nhập User ID của người dùng bạn muốn cộng tiền.",
-      "enter_amount_to_add": "Nhập số tiền muốn cộng:"
+      "enter_amount_to_add": "Nhập số tiền muốn cộng:",
+      "success": "✔️ Thành công",
+      "withdraw_confirmed_payment": "✔️ Đã xác nhận trả tiền",
+      "withdraw_declined_security_admin": "✔️ Đã từ chối yêu cầu rút tiền với lý do bảo mật",
+      "send_photo_paid_content": "📸 Vui lòng gửi ảnh cho nội dung trả phí.",
+      "send_photo_only": "❌ Vui lòng gửi một ảnh.",
+      "internal_error_no_file_id": "❌ Lỗi nội bộ: Không tìm thấy file ID."
     },
     "buttons": {
       "join_channel": "Tham gia channel để sử dụng bot",
@@ -173,7 +179,13 @@
       "enter_channel_join_message": "📢 Please send the channel join message you want to send to all users.",
       "user_not_found": "❌ No information found for User ID {user_id}.",
       "enter_user_id_add_balance": "Enter the User ID of the user you want to add balance to.",
-      "enter_amount_to_add": "Enter the amount to add:"
+      "enter_amount_to_add": "Enter the amount to add:",
+      "success": "✔️ Success",
+      "withdraw_confirmed_payment": "✔️ Payment confirmed",
+      "withdraw_declined_security_admin": "✔️ Withdrawal request declined for security reasons",
+      "send_photo_paid_content": "📸 Please send a photo for paid content.",
+      "send_photo_only": "❌ Please send a photo only.",
+      "internal_error_no_file_id": "❌ Internal error: File ID not found."
     },
     "buttons": {
       "join_channel": "Join channel to use the bot",

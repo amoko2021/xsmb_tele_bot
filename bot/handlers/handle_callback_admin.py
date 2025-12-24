@@ -310,52 +310,52 @@ async def receive_user_id_for_paid_content(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer(_("messages.no_permission"))
         return
 
     try:
         target_user_id = int(message.text.strip())
     except ValueError:
-        await message.answer("❌ User ID không hợp lệ. Vui lòng nhập lại.")
+        await message.answer(_("messages.invalid_user_id"))
         return
 
     await state.update_data(user_id=target_user_id)
-    await message.answer("✉ Vui lòng nhập nội dung trả phí bạn muốn gửi đến người dùng này.")
+    await message.answer(_("messages.enter_paid_content"))
     await state.set_state(SendPaidContentToUserState.file_id)
 
 async def receive_file_id_for_paid_content(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer(_("messages.no_permission"))
         return
 
     try:
         file_id = message.photo[-1].file_id
     except ValueError:
-        await message.answer("❌ File ID không hợp lệ. Vui lòng nhập lại.")
+        await message.answer(_("messages.invalid_file_id"))
         return
 
     await state.update_data(file_id=file_id)
-    await message.answer("✉ Vui lòng nhập tin nhắn kèm theo nội dung trả phí.")
+    await message.answer(_("messages.enter_message_with_content"))
     await state.set_state(SendPaidContentToUserState.caption)
 
 async def receive_caption_for_paid_content(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer(_("messages.no_permission"))
         return
 
     await state.update_data(caption=message.text)
-    await message.answer("✉ Vui lòng nhập số tiền yêu cầu để truy cập nội dung trả phí.")
+    await message.answer(_("messages.enter_paid_amount"))
     await state.set_state(SendPaidContentToUserState.amount)
 
 async def receive_amount_for_paid_content(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer(_("messages.no_permission"))
         return
 
     amount = int(message.text.strip())
@@ -366,7 +366,7 @@ async def receive_amount_for_paid_content(message: Message, state: FSMContext):
     caption = data.get("caption")
 
     if not target_user_id:
-        await message.answer("❌ Lỗi nội bộ: Không tìm thấy User ID mục tiêu.")
+        await message.answer(_("messages.internal_error_no_user_id"))
         return
 
     await message.bot.send_paid_media(
@@ -389,11 +389,11 @@ async def callback_admin_send_paid_content_to_all(callback: CallbackQuery, state
     user_id = callback.from_user.id
 
     if user_id != ADMIN_ID:
-        await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await callback.message.answer(_("messages.no_permission"))
         await callback.answer()
         return
 
-    await callback.message.answer("📸 Vui lòng gửi ảnh cho nội dung trả phí.")
+    await callback.message.answer(_("messages.send_photo_paid_content"))
     await callback.answer()
     await state.set_state(SendPaidContentToAllState.file_id)
 
@@ -401,35 +401,35 @@ async def receive_file_id_for_paid_content_all(message: Message, state: FSMConte
     user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer(_("messages.no_permission"))
         return
 
     if not message.photo:
-        await message.answer("❌ Vui lòng gửi một ảnh.")
+        await message.answer(_("messages.send_photo_only"))
         return
 
     file_id = message.photo[-1].file_id
 
     await state.update_data(file_id=file_id)
-    await message.answer("✉ Vui lòng nhập tin nhắn kèm theo nội dung trả phí.")
+    await message.answer(_("messages.enter_message_with_content"))
     await state.set_state(SendPaidContentToAllState.caption)
 
 async def receive_caption_for_paid_content_all(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer(_("messages.no_permission"))
         return
 
     await state.update_data(caption=message.text)
-    await message.answer("💰 Vui lòng nhập số tiền yêu cầu để truy cập nội dung trả phí.")
+    await message.answer(_("messages.enter_paid_amount_all"))
     await state.set_state(SendPaidContentToAllState.amount)
 
 async def receive_amount_for_paid_content_all(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer(_("messages.no_permission"))
         return
 
     try:
@@ -437,7 +437,7 @@ async def receive_amount_for_paid_content_all(message: Message, state: FSMContex
         if amount <= 0:
             raise ValueError
     except ValueError:
-        await message.answer("❌ Số tiền không hợp lệ. Vui lòng nhập lại.")
+        await message.answer(_("messages.invalid_amount"))
         return
 
     data = await state.get_data()
@@ -445,7 +445,7 @@ async def receive_amount_for_paid_content_all(message: Message, state: FSMContex
     caption = data.get("caption")
 
     if not file_id:
-        await message.answer("❌ Lỗi nội bộ: Không tìm thấy file ID.")
+        await message.answer(_("messages.internal_error_no_file_id"))
         return
 
     user_ids = await db.get_all_user_ids()
