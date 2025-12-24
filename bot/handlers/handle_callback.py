@@ -451,7 +451,7 @@ async def language_callback(callback: CallbackQuery):
     """Handle language selection callback"""
     user_id = callback.from_user.id
     await callback.message.edit_text(
-        _user(user_id, "messages.select_language"),
+        await _user(user_id, "messages.select_language"),
         reply_markup=get_language_keyboard(user_id)
     )
     await callback.message.edit_reply_markup(
@@ -474,7 +474,7 @@ async def switch_language_callback(callback: CallbackQuery):
 
     # Send confirmation and return to settings menu
     await callback.message.edit_text(
-        _user(user_id, "messages.language_changed"),
+        await _user(user_id, "messages.language_changed"),
         reply_markup=get_settings_keyboard(user_id)
     )
-    await callback.answer(_user(user_id, "messages.language_updated"))
+    await callback.answer(await _user(user_id, "messages.language_updated"))

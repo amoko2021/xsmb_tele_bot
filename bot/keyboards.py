@@ -164,7 +164,7 @@ def get_settings_keyboard(user_id: int):
     button = InlineKeyboardBuilder()
     button.add(
         InlineKeyboardButton(
-            text=_user(user_id, "buttons.language"),
+            text="Language",
             callback_data="settings_language",
         ),
     )

@@ -97,6 +97,6 @@ async def handle_text_settings(message: Message):
 
     user_id = message.from_user.id
     await message.answer(
-        _user(user_id, "messages.settings_menu"),
+        await _user(user_id, "messages.settings_menu"),
         reply_markup=get_settings_keyboard(user_id)
     )

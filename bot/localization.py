@@ -58,7 +58,7 @@ class Localization:
         except (KeyError, ValueError):
             return value
 
-    def get_text_for_user(self, user_id: int, key: str, **kwargs) -> str:
+    async def get_text_for_user(self, user_id: int, key: str, **kwargs) -> str:
         """
         Get localized text for a specific user based on their language preference
 
@@ -103,9 +103,9 @@ def _(key: str, language: str = None, **kwargs) -> str:
     """Shortcut function for getting localized text"""
     return locales.get_text(key, language, **kwargs)
 
-def _user(user_id: int, key: str, **kwargs) -> str:
+async def _user(user_id: int, key: str, **kwargs) -> str:
     """Shortcut function for getting localized text for a specific user"""
-    return locales.get_text_for_user(user_id, key, **kwargs)
+    return await locales.get_text_for_user(user_id, key, **kwargs)
 
 def set_language(language: str):
     """Set default language"""
