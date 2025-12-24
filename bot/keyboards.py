@@ -179,11 +179,13 @@ def get_language_keyboard(user_id: int):
         InlineKeyboardButton(
             text=_user(user_id, "buttons.vietnamese"),
             callback_data="lang_vi",
-        ),
+        )
+    )
+    button.add(
         InlineKeyboardButton(
             text=_user(user_id, "buttons.english"),
             callback_data="lang_en",
-        ),
+        )
     )
     button.adjust(1)
     return button.as_markup()
