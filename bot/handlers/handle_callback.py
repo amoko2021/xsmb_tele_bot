@@ -399,3 +399,24 @@ async def admin_withdraw_cancel(callback: CallbackQuery):
     )
 
     await callback.answer("✔️ Đã hủy yêu cầu rút tiền")
+
+
+async def admin_withdraw_decline_privacy(callback: CallbackQuery):
+    user_id, withdraw_id = parse_withdraw_callback(callback.data)
+
+    success = await db.mark_withdraw_as_canceled(withdraw_id)
+
+    if not success:
+        await callback.answer(
+            "❌ Yêu cầu này đã được xử lý hoặc không tồn tại", show_alert=True
+        )
+        return
+
+    await callback.message.edit_text("❌ Yêu cầu rút tiền đã bị từ chối với lý do bảo mật.")
+    await callback.bot.send_message(
+        user_id,
+        f"❌ Yêu cầu rút tiền của bạn đã bị từ chối với lý do bảo mật.\n"
+        f"Vui lòng kiểm tra thông tin tài khoản và thử lại.",
+    )
+
+    await callback.answer("✔️ Đã từ chối yêu cầu rút tiền với lý do bảo mật")

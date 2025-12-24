@@ -17,6 +17,7 @@ from .handle_callback import (
     confirm_withdraw,
     admin_withdraw_confirm,
     admin_withdraw_cancel,
+    admin_withdraw_decline_privacy,
 )
 from .handle_text import (
     handle_text_xsmb_hom_nay,
@@ -109,6 +110,9 @@ def register_handlers(router: Router):
     )
     router.callback_query.register(
         admin_withdraw_cancel, F.data.startswith("admin_withdraw_cancel_")
+    )
+    router.callback_query.register(
+        admin_withdraw_decline_privacy, F.data.startswith("admin_withdraw_decline_privacy_")
     )
     router.callback_query.register(
         callback_send_message_to_user, F.data == "admin_send_message_to_user"
