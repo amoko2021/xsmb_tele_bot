@@ -438,8 +438,11 @@ async def receive_decline_reason(message: Message, state: FSMContext):
 async def settings_callback(callback: CallbackQuery):
     """Handle settings button callback"""
     user_id = callback.from_user.id
-    await callback.message.edit_text(
-        _user(user_id, "messages.settings_menu")
+    # await callback.message.edit_text(
+    #     _user(user_id, "messages.settings_menu")
+    # )
+    await callback.message.edit_reply_markup(
+        reply_markup=get_language_keyboard(user_id)
     )
     await callback.answer()
 
