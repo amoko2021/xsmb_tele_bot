@@ -449,6 +449,7 @@ async def language_callback(callback: CallbackQuery):
     """Handle language selection callback"""
     user_id = callback.from_user.id
     await callback.message.edit_reply_markup(
+        inline_message_id=callback.message.message_id,
         # _user(user_id, "messages.select_language"),
         reply_markup=get_language_keyboard(user_id)
     )
