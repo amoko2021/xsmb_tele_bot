@@ -219,8 +219,8 @@ def get_admin_confirm_pay_keyboard(user_id: int, withdraw_id: int):
         callback_data=f"admin_withdraw_confirm_to_{user_id}_{withdraw_id}",
     )
     kb.button(
-        text="Hủy",
-        callback_data=f"admin_withdraw_cancel_{user_id}_{withdraw_id}",
+        text="Từ chối",
+        callback_data=f"admin_withdraw_decline_{user_id}_{withdraw_id}",
     )
     kb.button(
         text="Từ chối với lý do bảo mật",

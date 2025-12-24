@@ -16,8 +16,9 @@ from .handle_callback import (
     pick_withdraw_amount,
     confirm_withdraw,
     admin_withdraw_confirm,
-    admin_withdraw_cancel,
+    admin_withdraw_decline,
     admin_withdraw_decline_privacy,
+    receive_decline_reason,
 )
 from .handle_text import (
     handle_text_xsmb_hom_nay,
@@ -54,6 +55,7 @@ from bot.states.send_user_id_to_check_info import SendIdToCheckInfo
 from bot.states.send_amount_to_add import SendAmountToAdd
 from bot.states.send_paid_content_to_user import SendPaidContentToUserState
 from bot.states.send_paid_content_to_all_state import SendPaidContentToAllState
+from bot.states.decline_withdraw_state import DeclineWithdrawState
 from aiogram.enums import ChatType
 
 
@@ -109,7 +111,7 @@ def register_handlers(router: Router):
         admin_withdraw_confirm, F.data.startswith("admin_withdraw_confirm_to_")
     )
     router.callback_query.register(
-        admin_withdraw_cancel, F.data.startswith("admin_withdraw_cancel_")
+        admin_withdraw_decline, F.data.startswith("admin_withdraw_decline_")
     )
     router.callback_query.register(
         admin_withdraw_decline_privacy, F.data.startswith("admin_withdraw_decline_privacy_")
@@ -156,3 +158,4 @@ def register_handlers(router: Router):
     router.message.register(receive_file_id_for_paid_content_all, SendPaidContentToAllState.file_id)
     router.message.register(receive_caption_for_paid_content_all, SendPaidContentToAllState.caption)
     router.message.register(receive_amount_for_paid_content_all, SendPaidContentToAllState.amount)
+    router.message.register(receive_decline_reason, DeclineWithdrawState.waiting_for_reason)

@@ -5,6 +5,7 @@ from bot.keyboards import get_reply_keyboard, get_admin_confirm_pay_keyboard
 from aiogram.fsm.context import FSMContext
 from bot.states.wallet_state import ChangeWalletState
 from bot.states.amount_withdraw_state import AmountState
+from bot.states.decline_withdraw_state import DeclineWithdrawState
 from aiogram import F
 from bot.keyboards import (
     get_guess_number_keyboard,
@@ -378,27 +379,15 @@ async def admin_withdraw_confirm(callback: CallbackQuery):
     await callback.answer("✔️ Đã xác nhận trả tiền")
 
 
-async def admin_withdraw_cancel(callback: CallbackQuery):
+async def admin_withdraw_decline(callback: CallbackQuery, state: FSMContext):
     user_id, withdraw_id = parse_withdraw_callback(callback.data)
 
-    success = await db.mark_withdraw_as_canceled(withdraw_id)
-
-    if not success:
-        await callback.answer(
-            "❌ Yêu cầu này đã được xử lý hoặc không tồn tại", show_alert=True
-        )
-        return
-
-    # await db.add_balance(user_id, )
-
-    await callback.message.edit_text("❌ Yêu cầu rút tiền đã bị hủy.")
-    await callback.bot.send_message(
-        user_id,
-        f"❌ Yêu cầu rút tiền của bạn đã bị hủy bởi quản trị viên.\n"
-        f"Vui lòng cập nhật lại tài khoản rút tiền theo đúng format",
-    )
-
-    await callback.answer("✔️ Đã hủy yêu cầu rút tiền")
+    # Store the user_id and withdraw_id in state for later use
+    await state.update_data(user_id=user_id, withdraw_id=withdraw_id)
+    
+    await callback.message.answer("📝 Vui lòng nhập lý do từ chối yêu cầu rút tiền này:")
+    await callback.answer()
+    await state.set_state(DeclineWithdrawState.waiting_for_reason)
 
 
 async def admin_withdraw_decline_privacy(callback: CallbackQuery):
@@ -420,3 +409,39 @@ async def admin_withdraw_decline_privacy(callback: CallbackQuery):
     )
 
     await callback.answer("✔️ Đã từ chối yêu cầu rút tiền với lý do bảo mật")
+
+
+async def receive_decline_reason(message: Message, state: FSMContext):
+    user_id = message.from_user.id
+
+    if user_id != ADMIN_ID:
+        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        return
+
+    data = await state.get_data()
+    target_user_id = data.get("user_id")
+    withdraw_id = data.get("withdraw_id")
+    reason = message.text.strip()
+
+    if not reason:
+        await message.answer("❌ Lý do không được để trống. Vui lòng nhập lại:")
+        return
+
+    # Mark as canceled
+    success = await db.mark_withdraw_as_canceled(withdraw_id)
+
+    if not success:
+        await message.answer("❌ Yêu cầu này đã được xử lý hoặc không tồn tại")
+        await state.clear()
+        return
+
+    # Send message to user with the custom reason
+    await message.bot.send_message(
+        target_user_id,
+        f"❌ Yêu cầu rút tiền của bạn đã bị từ chối.\n"
+        f"Lý do: {reason}\n"
+        f"Vui lòng kiểm tra và thử lại.",
+    )
+
+    await message.answer(f"✅ Đã từ chối yêu cầu rút tiền của user {target_user_id} với lý do: {reason}")
+    await state.clear()
