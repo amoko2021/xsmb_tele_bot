@@ -273,9 +273,9 @@ async def pick_withdraw_amount(callback: CallbackQuery, state: FSMContext):
         reply_markup=get_amount_withdraw_keyboard(selected=amount)
     )
 
-    await callback.answer(f"Đã chọn rút {amount} VNĐ")
+    await callback.answer(f"Đã chọn rút {amount*1000} VNĐ")
 
-    logger.info(f"User {callback.from_user.id} selected withdraw amount {amount} VNĐ.")
+    logger.info(f"User {callback.from_user.id} selected withdraw amount {amount*1000} VNĐ.")
 
 
 async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
