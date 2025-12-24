@@ -27,6 +27,24 @@ def get_start_keyboard(id: str):
     return button.as_markup()
 
 
+def get_channel_join_bonus_keyboard():
+    button = InlineKeyboardBuilder()
+    button.add(
+        InlineKeyboardButton(
+            text="Tham gia channel",
+            url="https://t.me/lamgiau_online",
+        )
+    )
+    button.add(
+        InlineKeyboardButton(
+            text="Kiểm tra đã tham gia",
+            callback_data="check_join_bonus",
+        )
+    )
+    button.adjust(1)
+    return button.as_markup()
+
+
 def get_results_keyboard(results: dict):
     """Create inline keyboard from lottery results
 
@@ -238,6 +256,10 @@ def get_admin_manager_keyboard():
     kb.button(
         text="Paid content to all",
         callback_data="admin_send_paid_content_to_all",
+    )
+    kb.button(
+        text="Gửi tin nhắn tham gia channel",
+        callback_data="admin_send_channel_join_message",
     )
     kb.adjust(2)
 

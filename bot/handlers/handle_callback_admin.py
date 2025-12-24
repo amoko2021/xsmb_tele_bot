@@ -10,7 +10,7 @@ from bot.states.send_user_id_to_check_info import SendIdToCheckInfo
 from bot.states.send_amount_to_add import SendAmountToAdd
 from bot.states.send_paid_content_to_all_state import SendPaidContentToAllState
 from bot.states.send_paid_content_to_user import SendPaidContentToUserState
-from bot.utils import _send_message
+from bot.utils import _send_message, _send_channel_join_message
 import asyncio
 
 BATCH_SIZE = 30
@@ -138,6 +138,53 @@ async def receive_broadcast_message(message: Message, state: FSMContext):
     )
 
     await state.clear()
+
+#Callback to send channel join bonus message to all users
+async def callback_admin_send_channel_join_message(callback: CallbackQuery):
+    user_id = callback.from_user.id
+
+    if user_id != ADMIN_ID:
+        await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await callback.answer()
+        return
+
+    message_text = (
+        "🎉 <b>Tham gia channel của chúng tôi để nhận thưởng!</b>\n\n"
+        "Tham gia channel và nhấn 'Kiểm tra đã tham gia' để nhận ngay 5000 VND vào tài khoản!"
+    )
+
+    user_ids = await db.get_all_user_ids()
+
+    success_count = 0
+    fail_count = 0
+
+    from bot.keyboards import get_channel_join_bonus_keyboard
+
+    # Chia batch
+    for i in range(0, len(user_ids), BATCH_SIZE):
+        batch = user_ids[i:i + BATCH_SIZE]
+
+        results = await asyncio.gather(
+            *[
+                _send_channel_join_message(callback.bot, uid, message_text, get_channel_join_bonus_keyboard())
+                for uid in batch
+            ],
+            return_exceptions=False
+        )
+
+        success_count += sum(results)
+        fail_count += len(results) - sum(results)
+
+        # nghỉ giữa các batch để tránh rate limit
+        await asyncio.sleep(SLEEP_BETWEEN)
+
+    await callback.message.answer(
+        f"✅ Gửi tin nhắn tham gia channel hoàn tất!\n\n"
+        f"📤 Thành công: {success_count}\n"
+        f"❌ Thất bại: {fail_count}"
+    )
+
+    await callback.answer()
 
 #Callback to check user info
 async def callback_admin_check_user_info(callback: CallbackQuery, state: FSMContext):

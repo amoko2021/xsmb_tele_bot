@@ -96,3 +96,13 @@ async def _send_message(bot, uid, text):
         return False
     except Exception:
         return False
+
+async def _send_channel_join_message(bot, uid, text, keyboard):
+    try:
+        await bot.send_message(chat_id=uid, text=text, reply_markup=keyboard, parse_mode="HTML")
+        return True
+    except (TelegramForbiddenError, TelegramBadRequest):
+        # user block bot / chat không tồn tại
+        return False
+    except Exception:
+        return False

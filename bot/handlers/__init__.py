@@ -6,6 +6,7 @@ from .handle_command_admin import (
 )
 from .handle_callback import (
     check_channel,
+    check_join_bonus,
     change_wallet,
     receive_wallet,
     change_page,
@@ -29,6 +30,7 @@ from .handle_callback_admin import (
     send_message_to_user,
     callback_admin_send_broadcast,
     receive_broadcast_message,
+    callback_admin_send_channel_join_message,
     callback_admin_check_user_info,
     receive_user_id_to_check_info,
     callback_admin_add_balance_to_user,
@@ -92,6 +94,7 @@ def register_handlers(router: Router):
 
     # Handle callback
     router.callback_query.register(check_channel, F.data.startswith("check_channel:"))
+    router.callback_query.register(check_join_bonus, F.data == "check_join_bonus")
     router.callback_query.register(change_wallet, F.data == "change_wallet")
     router.callback_query.register(change_page, F.data.startswith("guess_page_"))
     router.callback_query.register(pick_number, F.data.startswith("guess_pick_"))
@@ -115,6 +118,9 @@ def register_handlers(router: Router):
     )
     router.callback_query.register(
         callback_admin_send_broadcast, F.data == "admin_broadcast_message"
+    )
+    router.callback_query.register(
+        callback_admin_send_channel_join_message, F.data == "admin_send_channel_join_message"
     )
     router.callback_query.register(
         callback_admin_check_user_info, F.data == "admin_check_user_info"

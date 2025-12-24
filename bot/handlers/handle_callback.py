@@ -50,6 +50,34 @@ async def check_channel(callback: CallbackQuery):
     await callback.answer()  # bắt buộc để đóng "loading animation" trên nút
 
 
+async def check_join_bonus(callback: CallbackQuery):
+    user_id = callback.from_user.id
+
+    bot = callback.bot
+
+    try:
+        member = await bot.get_chat_member(chat_id=CHANNEL_ID, user_id=user_id)
+        if member.status in ["member", "administrator", "creator"]:
+            # Add 5000 to balance
+            await db.add_balance(user_id, 5000)
+            # Get updated balance
+            user_info = await db.get_user_data(user_id)
+            # Send confirmation and delete the message
+            await callback.answer("✅ Chúc mừng! Bạn đã nhận được 5000 VND thưởng tham gia channel!")
+            await callback.message.delete()
+            logger.info(f"User {user_id} received 5000 VND bonus for joining channel. New balance: {user_info['balance']}")
+        else:
+            await callback.answer("❌ Bạn chưa tham gia channel. Vui lòng tham gia trước!")
+            logger.warning(f"User {user_id} tried to claim bonus but has not joined the channel.")
+    except Exception as e:
+        await callback.message.answer(
+            "⚠️ Không thể kiểm tra trạng thái của bạn. Vui lòng thử lại sau"
+        )
+        logger.error(f"Error checking channel membership for bonus claim by user {user_id}: {e}", exc_info=True)
+
+    await callback.answer()  # bắt buộc để đóng "loading animation" trên nút
+
+
 async def change_wallet(callback: CallbackQuery, state: FSMContext):
     await callback.answer()  # đóng loading
 
