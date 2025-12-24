@@ -11,6 +11,7 @@ A Telegram bot for XSMB (Vietnamese lottery) related services, built with aiogra
 - **Admin Panel**: Administrative commands for managing users and content
 - **Webhook Support**: Deployed with webhooks for efficient message handling
 - **Database Integration**: PostgreSQL database for data persistence
+- **Multi-language Support**: Localized text support for different languages
 
 ## Prerequisites
 
@@ -113,11 +114,13 @@ After deployment, your bot's webhook URL will be `https://your-project-name.rail
 xsmb_tele_bot/
 ├── main.py                 # Main application entry point
 ├── requirements.txt        # Python dependencies
+├── locales.json            # Multi-language localization file
 ├── bot/
 │   ├── config.py           # Configuration and environment variables
 │   ├── database.py         # Database operations
 │   ├── keyboards.py        # Telegram keyboard layouts
 │   ├── logger.py           # Logging configuration
+│   ├── localization.py     # Localization utility functions
 │   ├── utils.py            # Utility functions
 │   ├── handlers/           # Message handlers
 │   │   ├── handle_command.py
@@ -127,6 +130,51 @@ xsmb_tele_bot/
 │       └── ...
 └── README.md               # This file
 ```
+
+## Localization (Multi-language Support)
+
+The bot supports multiple languages through a localization system. Text strings are stored in `locales.json` and can be accessed through the `localization.py` utility.
+
+### Adding a New Language
+
+1. Add a new language entry to `locales.json`:
+```json
+{
+  "vi": { ... },
+  "en": { ... },
+  "es": {
+    "messages": {
+      "welcome": "¡Bienvenido al bot!"
+    },
+    "buttons": {
+      "confirm": "Confirmar"
+    }
+  }
+}
+```
+
+### Using Localization in Code
+
+```python
+from bot.localization import _, locales
+
+# Get localized text
+welcome_msg = _("messages.welcome", "en")  # English
+welcome_msg_vi = _("messages.welcome")     # Default language (Vietnamese)
+
+# With formatting
+balance_msg = _("messages.account_info", user_id=123, balance=5000)
+
+# Set default language
+locales.set_default_language("en")
+```
+
+### Available Text Keys
+
+- `messages.*`: Bot messages and responses
+- `buttons.*`: Button labels and text
+
+The system supports string formatting with `{variable}` placeholders.
 
 ## Contributing
 

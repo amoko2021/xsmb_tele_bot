@@ -12,6 +12,7 @@ from bot.utils import get_xsmb_data
 import secrets
 from aiogram.filters import CommandObject
 from bot.logger import get_logger
+from bot.localization import _
 
 logger = get_logger(__name__)
 
@@ -43,7 +44,7 @@ async def handle_start(message: Message):
     if await db.is_verified(user_id):
         logger.info(f"User {user_id} started the bot but is already verified.")
         return await message.answer(
-            "✅ Update bot...", reply_markup=get_reply_keyboard()
+            _("messages.update_bot"), reply_markup=get_reply_keyboard()
         )
 
     token = secrets.token_hex(16)
@@ -51,7 +52,7 @@ async def handle_start(message: Message):
 
     url = f"{CAPCHA_VERIFY_URL}/verify?uid={user_id}&token={token}&invite_id={invite_id}"
     await message.answer(
-        f"🔐 Bạn cần xác thực để sử dụng bot.", reply_markup=get_capcha_keyboard(url)
+        _("messages.need_verification"), reply_markup=get_capcha_keyboard(url)
     )
 
     logger.info(f"New user {user_id} started the bot with invite ID {invite_id}.")
@@ -60,13 +61,13 @@ async def handle_start(message: Message):
 async def handle_xsmb(message: Message):
     await db.mark_user_active_today(message.from_user.id)
 
-    loading = await message.answer(text="Đang lấy kết quả...")
+    loading = await message.answer(text=_("messages.loading_results"))
 
     results, date = await get_xsmb_data()
 
     try:
         await loading.edit_text(
-            text=f"Kết quả XSMB ngày {date}:",
+            text=_("messages.xsmb_results", date=date),
             parse_mode="HTML",
             reply_markup=get_results_keyboard(results),
         )
@@ -84,14 +85,14 @@ async def handle_test(message: Message):
     # Nếu đã verify rồi → bỏ qua
     if await db.is_verified(user_id):
         logger.info(f"User {user_id} attempted to verify but is already verified.")
-        return await message.answer("Bạn đã xác thực rồi!")
+        return await message.answer(_("messages.already_verified"))
 
     token = secrets.token_hex(16)
     await db.set_pending_token(user_id, token)
 
     url = f"{CAPCHA_VERIFY_URL}/verify?uid={user_id}&token={token}"
     await message.answer(
-        f"🔐 Bạn cần xác thực để sử dụng bot.", reply_markup=get_capcha_keyboard(url)
+        _("messages.need_verification"), reply_markup=get_capcha_keyboard(url)
     )
     logger.info(f"Sent verification request to user {user_id} with token {token}.")
 
@@ -100,9 +101,8 @@ async def handle_invite(message: Message):
 
     user_id = message.from_user.id
     await message.answer(
-    f"🤝 <b>Mời bạn bè tham gia bot nhận 1.000đ cho mỗi người bạn mời được!</b>\n"
-    f"➡️ Link mời của bạn : <code>{BOT_LINK}?start={user_id}</code>\n",
-    parse_mode="HTML"
+        _("messages.invite_message", link=f"{BOT_LINK}?start={user_id}"),
+        parse_mode="HTML"
     )
     logger.info(f"Sent invite link to user {user_id}.")   
     

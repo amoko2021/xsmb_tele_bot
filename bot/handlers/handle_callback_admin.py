@@ -12,6 +12,7 @@ from bot.states.send_paid_content_to_all_state import SendPaidContentToAllState
 from bot.states.send_paid_content_to_user import SendPaidContentToUserState
 from bot.utils import _send_message, _send_channel_join_message
 import asyncio
+from bot.localization import _
 
 BATCH_SIZE = 30
 SLEEP_BETWEEN = 1
@@ -21,7 +22,7 @@ async def callback_admin_stats(callback: CallbackQuery):
     user_id = callback.from_user.id
 
     if user_id != ADMIN_ID:
-        await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await callback.message.answer(_("messages.no_permission"))
         await callback.answer()
         return
 
@@ -41,10 +42,10 @@ async def callback_send_message_to_user(callback: CallbackQuery, state: FSMConte
     user_id = callback.from_user.id
 
     if user_id != ADMIN_ID:
-        await callback.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await callback.answer(_("messages.no_permission"))
         return
 
-    await callback.message.answer("🔍 Vui lòng nhập User ID của người dùng bạn muốn gửi tin nhắn.")
+    await callback.message.answer(_("messages.enter_user_id"))
     await callback.answer()
     await state.set_state(SendMessageToUserState.user_id)
 
@@ -52,39 +53,39 @@ async def receive_user_id_for_message(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer(_("messages.no_permission"))
         return
 
     try:
         target_user_id = int(message.text.strip())
     except ValueError:
-        await message.answer("❌ User ID không hợp lệ. Vui lòng nhập lại.")
+        await message.answer(_("messages.invalid_user_id"))
         return
 
     await state.update_data(user_id=target_user_id)
-    await message.answer("✉ Vui lòng nhập tin nhắn bạn muốn gửi đến người dùng này.")
+    await message.answer(_("messages.enter_message"))
     await state.set_state(SendMessageToUserState.message)
 
 async def send_message_to_user(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer(_("messages.no_permission"))
         return
 
     data = await state.get_data()
     target_user_id = data.get("user_id")
 
     if not target_user_id:
-        await message.answer("❌ Lỗi nội bộ: Không tìm thấy User ID mục tiêu.")
+        await message.answer(_("messages.internal_error_no_user_id"))
         return
 
     send_success = await _send_message(message.bot, target_user_id, message.text)
 
     if send_success:
-        await message.answer(f"✅ Tin nhắn đã được gửi đến User ID {target_user_id}.")
+        await message.answer(_("messages.message_sent_to_user", user_id=target_user_id))
     else:
-        await message.answer(f"❌ Không thể gửi tin nhắn đến User ID {target_user_id}.")
+        await message.answer(_("messages.message_send_failed", user_id=target_user_id))
 
     await state.clear()
 
@@ -93,10 +94,10 @@ async def callback_admin_send_broadcast(callback: CallbackQuery, state: FSMConte
     user_id = callback.from_user.id
 
     if user_id != ADMIN_ID:
-        await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await callback.message.answer(_("messages.no_permission"))
         return
 
-    await callback.message.answer("📢 Vui lòng gửi tin nhắn bạn muốn gửi đến tất cả người dùng.")
+    await callback.message.answer(_("messages.enter_broadcast_message"))
     await callback.answer()
     await state.set_state(SendMessageState.message)
 
@@ -104,7 +105,7 @@ async def receive_broadcast_message(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer(_("messages.no_permission"))
         return
 
     broadcast_text = message.text
@@ -132,9 +133,7 @@ async def receive_broadcast_message(message: Message, state: FSMContext):
         await asyncio.sleep(SLEEP_BETWEEN)
 
     await message.answer(
-        f"✅ Gửi hoàn tất!\n\n"
-        f"📤 Thành công: {success_count}\n"
-        f"❌ Thất bại: {fail_count}"
+        _("messages.broadcast_sent", count=success_count)
     )
 
     await state.clear()
@@ -144,7 +143,7 @@ async def callback_admin_send_channel_join_message(callback: CallbackQuery):
     user_id = callback.from_user.id
 
     if user_id != ADMIN_ID:
-        await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await callback.message.answer(_("messages.no_permission"))
         await callback.answer()
         return
 
@@ -179,9 +178,7 @@ async def callback_admin_send_channel_join_message(callback: CallbackQuery):
         await asyncio.sleep(SLEEP_BETWEEN)
 
     await callback.message.answer(
-        f"✅ Gửi tin nhắn tham gia channel hoàn tất!\n\n"
-        f"📤 Thành công: {success_count}\n"
-        f"❌ Thất bại: {fail_count}"
+        _("messages.channel_join_message_sent", count=success_count)
     )
 
     await callback.answer()
@@ -191,11 +188,11 @@ async def callback_admin_check_user_info(callback: CallbackQuery, state: FSMCont
     user_id = callback.from_user.id
 
     if user_id != ADMIN_ID:
-        await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await callback.message.answer(_("messages.no_permission"))
         await callback.answer()
         return
 
-    await callback.message.answer("🔍 Vui lòng nhập User ID của người dùng bạn muốn kiểm tra.")
+    await callback.message.answer(_("messages.enter_user_id_check"))
     await callback.answer()
     await state.set_state(SendIdToCheckInfo.user_id)
 
@@ -203,13 +200,13 @@ async def receive_user_id_to_check_info(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer(_("messages.no_permission"))
         return
 
     try:
         target_user_id = int(message.text.strip())
     except ValueError:
-        await message.answer("❌ User ID không hợp lệ. Vui lòng nhập lại.")
+        await message.answer(_("messages.invalid_user_id"))
         return
 
     user_info = await db.get_user_data(target_user_id)
@@ -217,7 +214,7 @@ async def receive_user_id_to_check_info(message: Message, state: FSMContext):
     bs = await message.bot.get_chat(chat_id=target_user_id)
 
     if not user_info:
-        await message.answer(f"❌ Không tìm thấy thông tin cho User ID {target_user_id}.")
+        await message.answer(_("messages.user_not_found", user_id=target_user_id))
     else:
         response = (
             f"👤 Thông tin người dùng:\n\n"
@@ -237,11 +234,11 @@ async def callback_admin_add_balance_to_user(callback: CallbackQuery, state: FSM
     user_id = callback.from_user.id
 
     if user_id != ADMIN_ID:
-        await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await callback.message.answer(_("messages.no_permission"))
         await callback.answer()
         return
 
-    await callback.message.answer("Nhập User ID của người dùng bạn muốn cộng tiền.")
+    await callback.message.answer(_("messages.enter_user_id_add_balance"))
     await callback.answer()
     await state.set_state(SendAmountToAdd.user_id)
 
@@ -249,31 +246,31 @@ async def receive_id_to_add_balance(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer(_("messages.no_permission"))
         return
-    
+
     try:
         target_user_id = int(message.text.strip())
     except ValueError:
-        await message.answer("❌ User ID không hợp lệ. Vui lòng nhập lại.")
+        await message.answer(_("messages.invalid_user_id"))
         return
 
     await state.update_data(user_id=target_user_id)
-    await message.answer("Nhập số tiền muốn cộng:")
+    await message.answer(_("messages.enter_amount_to_add"))
     await state.set_state(SendAmountToAdd.amount)
 
 async def receive_amount_to_add(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
     if user_id != ADMIN_ID:
-        await message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await message.answer(_("messages.no_permission"))
         return
 
     data = await state.get_data()
     target_user_id = data.get("user_id")
 
     if not target_user_id:
-        await message.answer("❌ Lỗi nội bộ: Không tìm thấy User ID mục tiêu.")
+        await message.answer(_("messages.internal_error_no_user_id"))
         return
 
     try:
@@ -281,18 +278,18 @@ async def receive_amount_to_add(message: Message, state: FSMContext):
         if amount <= 0:
             raise ValueError
     except ValueError:
-        await message.answer("❌ Số tiền không hợp lệ. Vui lòng nhập lại.")
+        await message.answer(_("messages.invalid_amount"))
         return
 
     user_info = await db.get_user_data(target_user_id)
     if not user_info:
-        await message.answer(f"❌ Không tìm thấy thông tin cho User ID {target_user_id}.")
+        await message.answer(_("messages.user_not_found", user_id=target_user_id))
         await state.clear()
         return
 
     await db.add_balance(target_user_id, amount)
 
-    await message.answer(f"✅ Đã cộng {amount} VND vào User ID {target_user_id}. Số dư mới: {int(user_info['balance']) + amount} VND.")
+    await message.answer(_("messages.balance_added", amount=amount, user_id=target_user_id, new_balance=int(user_info['balance']) + amount))
 
     await state.clear()
 
@@ -301,11 +298,11 @@ async def callback_admin_send_paid_content_to_user(callback: CallbackQuery, stat
     user_id = callback.from_user.id
 
     if user_id != ADMIN_ID:
-        await callback.message.answer("❌ Bạn không có quyền truy cập lệnh này.")
+        await callback.message.answer(_("messages.no_permission"))
         await callback.answer()
         return
 
-    await callback.message.answer("🔍 Vui lòng nhập User ID của người dùng bạn muốn gửi nội dung trả phí.")
+    await callback.message.answer(_("messages.enter_user_id_paid_content"))
     await callback.answer()
     await state.set_state(SendPaidContentToUserState.user_id)
 
