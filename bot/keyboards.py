@@ -2,6 +2,7 @@ from aiogram.types import InlineKeyboardButton, KeyboardButton
 from aiogram.utils.keyboard import InlineKeyboardBuilder, ReplyKeyboardBuilder
 import os
 from dotenv import load_dotenv
+from bot.localization import _user
 
 load_dotenv()
 
@@ -160,7 +161,6 @@ def get_change_wallet_keyboard():
 
 
 def get_settings_keyboard(user_id: int):
-    from bot.localization import _user
     button = InlineKeyboardBuilder()
     button.add(
         InlineKeyboardButton(
@@ -173,20 +173,19 @@ def get_settings_keyboard(user_id: int):
 
 
 def get_language_keyboard(user_id: int):
-    from bot.localization import _user
     button = InlineKeyboardBuilder()
     button.add(
         InlineKeyboardButton(
-            text=_user(user_id, "buttons.vietnamese"),
+            text="vi",
             callback_data="lang_vi",
         )
     )
-    # button.add(
-    #     InlineKeyboardButton(
-    #         text=_user(user_id, "buttons.english"),
-    #         callback_data="lang_en",
-    #     )
-    # )
+    button.add(
+        InlineKeyboardButton(
+            text="en",
+            callback_data="lang_en",
+        )
+    )
     return button.as_markup()
 
 
