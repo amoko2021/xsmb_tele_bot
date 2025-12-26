@@ -33,7 +33,9 @@ async def handle_text_xsmb_hom_nay(message: Message):
     except Exception:
         # If editing fails (permissions or other), send as a new message
         await message.answer(text=results, parse_mode="HTML")
-        logger.error(f"Failed to send XSMB results to user {message.from_user.id}", exc_info=True)
+        logger.error(
+            f"Failed to send XSMB results to user {message.from_user.id}", exc_info=True
+        )
 
 
 async def handle_text_account(message: Message):
@@ -42,8 +44,12 @@ async def handle_text_account(message: Message):
     user_id = message.from_user.id
     user_data = await db.get_user_data(user_id)
 
-    response = (
-        _("messages.account_info", user_id=user_id, balance=user_data['balance'], wallet=user_data['wallet'], join_date=user_data['join_date'])
+    response = _(
+        "messages.account_info",
+        user_id=user_id,
+        balance=user_data["balance"],
+        wallet=user_data["wallet"],
+        join_date=user_data["join_date"],
     )
 
     await message.answer(
@@ -60,25 +66,25 @@ async def handle_text_guess_number(message: Message, state: FSMContext):
     # 1️⃣ Check user verified
     if not await db.is_verified(user_id):
         await message.answer(_("messages.verify_captcha_first"))
-        logger.warning(f"User {user_id} attempted to guess number without verification.")
-        return
-
-    # 2️⃣ Check giờ VN (trước 18:00)
-    if is_guess_time_over():
-        await message.answer(
-            _("messages.guess_time_over")
+        logger.warning(
+            f"User {user_id} attempted to guess number without verification."
         )
-        logger.warning(f"User {user_id} attempted to guess number after cutoff time.")
         return
 
-    # 3️⃣ Check đã dự đoán hôm nay chưa
+    # 2️⃣ Check đã dự đoán hôm nay chưa
     today_guess = await db.get_today_guess(user_id)
     if today_guess:
         number = today_guess["guess_number"]
-        await message.answer(
-            _("messages.already_guessed", number=number)
+        await message.answer(_("messages.already_guessed", number=number))
+        logger.warning(
+            f"User {user_id} attempted to guess number but has already guessed today."
         )
-        logger.warning(f"User {user_id} attempted to guess number but has already guessed today.")
+        return
+
+    # 3️⃣ Check giờ VN (trước 18:00)
+    if is_guess_time_over():
+        await message.answer(_("messages.guess_time_over"))
+        logger.warning(f"User {user_id} attempted to guess number after cutoff time.")
         return
 
     # 4️⃣ OK → cho chọn số
@@ -98,5 +104,5 @@ async def handle_text_settings(message: Message):
     user_id = message.from_user.id
     await message.answer(
         await _user(user_id, "messages.settings_menu"),
-        reply_markup=get_settings_keyboard(user_id)
+        reply_markup=get_settings_keyboard(user_id),
     )
