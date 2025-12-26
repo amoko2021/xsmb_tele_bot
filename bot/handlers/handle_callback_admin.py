@@ -28,11 +28,13 @@ async def callback_admin_stats(callback: CallbackQuery):
 
     total_users = await db.get_total_users()
     today_active_users = await db.get_today_active_users()
+    today_users_guess = await db.get_today_guess_users_count()
 
     response = (
         f"📊 Thống kê Admin:\n\n"
         f"👥 Tổng số người dùng: {total_users}\n"
         f"🔥 Người dùng hoạt động hôm nay: {today_active_users}\n"
+        f"⚪️Số người dự đoán hôm nay: {today_users_guess}\n"
     )
 
     await callback.answer(response, show_alert=True)

@@ -378,5 +378,15 @@ class Database:
         # asyncpg trả về: 'UPDATE 1' hoặc 'UPDATE 0'
         return result.endswith("1")
 
+    async def get_today_guess_users_count(self) -> int:
+        query = """
+            SELECT COUNT(DISTINCT user_id)
+            FROM minigame
+            WHERE (time_guess AT TIME ZONE 'Asia/Ho_Chi_Minh')::date =
+                (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+        """
+        async with self.pool.acquire() as conn:
+            return await conn.fetchval(query)
+
 
 db = Database()
