@@ -14,7 +14,7 @@
       "time_over_guess": "⏰ Đã quá 18:00!\nKhông thể xác nhận dự đoán.",
       "already_guessed_today": "❌ Bạn đã dự đoán hôm nay rồi!",
       "select_number_first": "⚠️ Vui lòng chọn số trước!",
-      "guess_success": "🎉 Bạn đã dự đoán số **{number}** thành công!\n💰 Bạn sẽ nhận được 50.000 VNĐ nếu trùng kết quả XSMB hôm nay.",
+      "guess_success": "🎉 Bạn đã dự đoán số **{number}** thành công!\n💰 Bạn sẽ nhận được {amount} VNĐ nếu trùng kết quả XSMB hôm nay.",
       "set_wallet_first": "❌ Vui lòng thiết lập số tài khoản trước!",
       "min_balance_withdraw": "❌ Số dư tối thiểu để rút là 10.000 VNĐ!",
       "enter_withdraw_amount": "💸 Vui lòng xác nhận số tiền bạn muốn rút (tối thiểu 10.000 VNĐ):\n▶Số dư hiện tại: {balance} VNĐ\n-----------\n🎟Ví nhận thưởng: {wallet}\n",

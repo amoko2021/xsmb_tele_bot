@@ -1,5 +1,5 @@
 from aiogram.types import CallbackQuery, Message, LabeledPrice
-from bot.config import CHANNEL_ID, ADMIN_ID
+from bot.config import CHANNEL_ID, ADMIN_ID, REWARD_AMOUNT
 from bot.database import db
 from bot.keyboards import get_reply_keyboard, get_admin_confirm_pay_keyboard
 from aiogram.fsm.context import FSMContext
@@ -71,15 +71,22 @@ async def check_join_bonus(callback: CallbackQuery):
             # Send confirmation and delete the message
             await callback.answer(_("messages.join_bonus_received"))
             await callback.message.delete()
-            logger.info(f"User {user_id} received 5000 VND bonus for joining channel. New balance: {user_info['balance']}")
+            logger.info(
+                f"User {user_id} received 5000 VND bonus for joining channel. New balance: {user_info['balance']}"
+            )
         else:
             await callback.answer(_("messages.not_joined_channel"))
-            logger.warning(f"User {user_id} tried to claim bonus but has not joined the channel.")
+            logger.warning(
+                f"User {user_id} tried to claim bonus but has not joined the channel."
+            )
     except Exception as e:
         await callback.message.answer(
             "⚠️ Không thể kiểm tra trạng thái của bạn. Vui lòng thử lại sau"
         )
-        logger.error(f"Error checking channel membership for bonus claim by user {user_id}: {e}", exc_info=True)
+        logger.error(
+            f"Error checking channel membership for bonus claim by user {user_id}: {e}",
+            exc_info=True,
+        )
 
     await callback.answer()  # bắt buộc để đóng "loading animation" trên nút
 
@@ -99,9 +106,7 @@ async def receive_wallet(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
     if not await validate_wallet_input(message.text):
-        await message.answer(
-            _("messages.invalid_wallet")
-        )
+        await message.answer(_("messages.invalid_wallet"))
         return
 
     # update database
@@ -165,9 +170,7 @@ async def pick_number(callback: CallbackQuery, state: FSMContext):
 async def confirm_guess(callback: CallbackQuery, state: FSMContext):
     # 🔒 Chặn sau 18:00
     if is_guess_time_over():
-        await callback.answer(
-            _("messages.time_over_guess"), show_alert=True
-        )
+        await callback.answer(_("messages.time_over_guess"), show_alert=True)
         logger.warning(
             f"User {callback.from_user.id} attempted to confirm guess after cutoff time."
         )
@@ -220,7 +223,7 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
     await state.clear()
 
     await callback.message.edit_text(
-        _("messages.guess_success", number=number)
+        _("messages.guess_success", number=number, amount=REWARD_AMOUNT)
     )
     await callback.answer()
 
@@ -231,18 +234,14 @@ async def withdraw_money(callback: CallbackQuery, state: FSMContext):
     user = await db.get_user_data(user_id)
 
     if user["wallet"] == "":
-        await callback.answer(
-            _("messages.set_wallet_first"), show_alert=True
-        )
+        await callback.answer(_("messages.set_wallet_first"), show_alert=True)
         logger.warning(f"User {user_id} attempted to withdraw without a wallet set.")
         return
 
     balance = user["balance"]
 
     if balance < 10000:
-        await callback.answer(
-            _("messages.min_balance_withdraw"), show_alert=True
-        )
+        await callback.answer(_("messages.min_balance_withdraw"), show_alert=True)
         logger.warning(
             f"User {user_id} attempted to withdraw with insufficient balance ({balance} VNĐ)."
         )
@@ -252,7 +251,7 @@ async def withdraw_money(callback: CallbackQuery, state: FSMContext):
     await state.update_data(select=None)
 
     await callback.message.answer(
-        _("messages.enter_withdraw_amount", balance=balance, wallet=user['wallet']),
+        _("messages.enter_withdraw_amount", balance=balance, wallet=user["wallet"]),
         reply_markup=get_amount_withdraw_keyboard(),
     )
 
@@ -272,7 +271,9 @@ async def pick_withdraw_amount(callback: CallbackQuery, state: FSMContext):
 
     await callback.answer(_("messages.withdraw_selected", amount=amount))
 
-    logger.info(f"User {callback.from_user.id} selected withdraw amount {amount*1000} VNĐ.")
+    logger.info(
+        f"User {callback.from_user.id} selected withdraw amount {amount*1000} VNĐ."
+    )
 
 
 async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
@@ -306,9 +307,7 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
             )
 
             if not success.endswith("1"):
-                await callback.answer(
-                    _("messages.withdraw_processed"), show_alert=True
-                )
+                await callback.answer(_("messages.withdraw_processed"), show_alert=True)
                 return
 
             # 📝 lưu request
@@ -331,9 +330,7 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
 
     # Phải có đúng 3 phần
     if len(parts) != 3:
-        await callback.answer(
-            _("messages.invalid_wallet_format"), show_alert=True
-        )
+        await callback.answer(_("messages.invalid_wallet_format"), show_alert=True)
         return False
 
     name, account_number, bank = parts
@@ -341,7 +338,18 @@ async def confirm_withdraw(callback: CallbackQuery, state: FSMContext):
     # send notification to admin
     await callback.bot.send_message(
         ADMIN_ID,
-        _("messages.withdraw_notification", user_id=user_id, withdraw_id=withdraw_id, amount=withdraw_amount, name=name, account_number=account_number, bank=bank, time=datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).strftime('%Y-%m-%d %H:%M:%S')),
+        _(
+            "messages.withdraw_notification",
+            user_id=user_id,
+            withdraw_id=withdraw_id,
+            amount=withdraw_amount,
+            name=name,
+            account_number=account_number,
+            bank=bank,
+            time=datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+        ),
         reply_markup=get_admin_confirm_pay_keyboard(user_id, withdraw_id),
         parse_mode="HTML",
     )
@@ -362,9 +370,7 @@ async def admin_withdraw_confirm(callback: CallbackQuery):
         return
 
     await callback.message.edit_text(_("messages.withdraw_confirmed"))
-    await callback.bot.send_message(
-        user_id, _("messages.withdraw_success_user")
-    )
+    await callback.bot.send_message(user_id, _("messages.withdraw_success_user"))
 
     await callback.answer(_("messages.withdraw_confirmed_payment"))
 
@@ -374,7 +380,7 @@ async def admin_withdraw_decline(callback: CallbackQuery, state: FSMContext):
 
     # Store the user_id and withdraw_id in state for later use
     await state.update_data(user_id=user_id, withdraw_id=withdraw_id)
-    
+
     await callback.message.answer(_("messages.enter_decline_reason"))
     await callback.answer()
     await state.set_state(DeclineWithdrawState.waiting_for_reason)
@@ -393,8 +399,7 @@ async def admin_withdraw_decline_privacy(callback: CallbackQuery):
 
     await callback.message.edit_text(_("messages.withdraw_declined_security"))
     await callback.bot.send_message(
-        user_id,
-        _("messages.withdraw_declined_security_user")
+        user_id, _("messages.withdraw_declined_security_user")
     )
 
     await callback.answer(_("messages.withdraw_declined_security_admin"))
@@ -426,11 +431,12 @@ async def receive_decline_reason(message: Message, state: FSMContext):
 
     # Send message to user with the custom reason
     await message.bot.send_message(
-        target_user_id,
-        _("messages.withdraw_declined_custom", reason=reason)
+        target_user_id, _("messages.withdraw_declined_custom", reason=reason)
     )
 
-    await message.answer(_("messages.withdraw_declined_admin", user_id=target_user_id, reason=reason))
+    await message.answer(
+        _("messages.withdraw_declined_admin", user_id=target_user_id, reason=reason)
+    )
     await state.clear()
 
 
@@ -452,7 +458,7 @@ async def language_callback(callback: CallbackQuery):
     user_id = callback.from_user.id
     await callback.message.edit_text(
         await _user(user_id, "messages.select_language"),
-        reply_markup=get_language_keyboard(user_id)
+        reply_markup=get_language_keyboard(user_id),
     )
     await callback.message.edit_reply_markup(
         reply_markup=get_language_keyboard(user_id)
@@ -467,7 +473,9 @@ async def language_callback(callback: CallbackQuery):
 async def switch_language_callback(callback: CallbackQuery):
     """Handle language switching callback"""
     user_id = callback.from_user.id
-    language = callback.data.split("_")[-1]  # Extract language from callback data like "lang_en" or "lang_vi"
+    language = callback.data.split("_")[
+        -1
+    ]  # Extract language from callback data like "lang_en" or "lang_vi"
 
     # Update user's language preference in database
     await db.update_user_language(user_id, language)
@@ -475,6 +483,6 @@ async def switch_language_callback(callback: CallbackQuery):
     # Send confirmation and return to settings menu
     await callback.message.edit_text(
         await _user(user_id, "messages.language_changed"),
-        reply_markup=get_settings_keyboard(user_id)
+        reply_markup=get_settings_keyboard(user_id),
     )
     await callback.answer(await _user(user_id, "messages.language_updated"))
