@@ -295,6 +295,10 @@ def get_admin_manager_keyboard():
         text="Gửi tin nhắn tham gia channel",
         callback_data="admin_send_channel_join_message",
     )
+    kb.button(
+        text="Admin Web Dashboard",
+        url=os.getenv("ADMIN_DASHBOARD_URL", "https://server-capcha-production.up.railway.app/admin?token=ahihi123")
+    )
     kb.adjust(2)
 
     return kb.as_markup()
