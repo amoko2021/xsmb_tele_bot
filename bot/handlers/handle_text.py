@@ -6,6 +6,7 @@ from bot.keyboards import (
     get_change_wallet_keyboard,
     get_guess_number_keyboard,
     get_settings_keyboard,
+    get_webapp_keyboard,
 )
 from bot.utils import is_guess_time_over, get_xsmb_data
 from aiogram.fsm.context import FSMContext
@@ -92,7 +93,10 @@ async def handle_text_guess_number(message: Message, state: FSMContext):
     await state.update_data(page=0, selected=None)
 
     await message.answer(
-        _("messages.select_number"), reply_markup=get_guess_number_keyboard()
+        _("messages.select_number"),
+        reply_markup=get_webapp_keyboard(
+            "https://tele-web-app-production-81db.up.railway.app", text="Dự đoán"
+        ),
     )
     logger.info(f"User {user_id} started the number guessing process.")
 

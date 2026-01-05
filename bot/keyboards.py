@@ -1,4 +1,4 @@
-from aiogram.types import InlineKeyboardButton, KeyboardButton
+from aiogram.types import InlineKeyboardButton, KeyboardButton, WebAppInfo
 from aiogram.utils.keyboard import InlineKeyboardBuilder, ReplyKeyboardBuilder
 import os
 from dotenv import load_dotenv
@@ -297,4 +297,16 @@ def get_admin_manager_keyboard():
     )
     kb.adjust(2)
 
+    return kb.as_markup()
+
+
+def get_webapp_keyboard(url: str, text: str = "Open WebApp"):
+    kb = InlineKeyboardBuilder()
+    kb.add(
+        InlineKeyboardButton(
+            text=text,
+            web_app=WebAppInfo(url=url),
+        )
+    )
+    kb.adjust(1)
     return kb.as_markup()
