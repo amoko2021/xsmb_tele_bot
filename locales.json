@@ -33,7 +33,7 @@
       "reason_empty": "❌ Lý do không được để trống. Vui lòng nhập lại:",
       "withdraw_declined_custom": "❌ Yêu cầu rút tiền của bạn đã bị từ chối.\nLý do: {reason}\nVui lòng kiểm tra và thử lại.",
       "withdraw_declined_admin": "✅ Đã từ chối yêu cầu rút tiền của user {user_id} với lý do: {reason}",
-      "update_bot": "✅ Update bot....",
+      "update_bot": "✅ Update bot..",
       "need_verification": "🔐 Bạn cần xác thực để sử dụng bot.",
       "loading_results": "Đang lấy kết quả...",
       "xsmb_results": "Kết quả XSMB ngày {date}:",
