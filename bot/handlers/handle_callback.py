@@ -12,6 +12,7 @@ from bot.keyboards import (
     get_amount_withdraw_keyboard,
     get_settings_keyboard,
     get_language_keyboard,
+    get_webapp_keyboard
 )
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -231,28 +232,32 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
 async def withdraw_money(callback: CallbackQuery, state: FSMContext):
     user_id = callback.from_user.id
 
-    user = await db.get_user_data(user_id)
+    # user = await db.get_user_data(user_id)
 
-    if user["wallet"] == "":
-        await callback.answer(_("messages.set_wallet_first"), show_alert=True)
-        logger.warning(f"User {user_id} attempted to withdraw without a wallet set.")
-        return
+    # if user["wallet"] == "":
+    #     await callback.answer(_("messages.set_wallet_first"), show_alert=True)
+    #     logger.warning(f"User {user_id} attempted to withdraw without a wallet set.")
+    #     return
 
-    balance = user["balance"]
+    # balance = user["balance"]
 
-    if balance < 10000:
-        await callback.answer(_("messages.min_balance_withdraw"), show_alert=True)
-        logger.warning(
-            f"User {user_id} attempted to withdraw with insufficient balance ({balance} VNĐ)."
-        )
-        return
+    # if balance < 10000:
+    #     await callback.answer(_("messages.min_balance_withdraw"), show_alert=True)
+    #     logger.warning(
+    #         f"User {user_id} attempted to withdraw with insufficient balance ({balance} VNĐ)."
+    #     )
+    #     return
 
-    await state.set_state(AmountState.amount)
-    await state.update_data(select=None)
+    # await state.set_state(AmountState.amount)
+    # await state.update_data(select=None)
 
+    # await callback.message.answer(
+    #     _("messages.enter_withdraw_amount", balance=balance, wallet=user["wallet"]),
+    #     reply_markup=get_amount_withdraw_keyboard(),
+    # )
     await callback.message.answer(
-        _("messages.enter_withdraw_amount", balance=balance, wallet=user["wallet"]),
-        reply_markup=get_amount_withdraw_keyboard(),
+        "Vui lòng sử dụng WebApp để thực hiện rút tiền:", 
+        reply_markup=get_webapp_keyboard(url="https://tele-web-app-production-81db.up.railway.app", text="Mở")
     )
 
     await callback.answer()
