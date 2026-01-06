@@ -5,6 +5,7 @@ from bot.keyboards import (
     get_results_keyboard,
     get_capcha_keyboard,
     get_reply_keyboard,
+    get_webapp_keyboard
 )
 from bot.database import db
 from bot.config import CHANNEL_ID, WELCOME_BONUS, INVITE_BONUS, CAPCHA_VERIFY_URL, BOT_LINK
@@ -44,7 +45,7 @@ async def handle_start(message: Message):
     if await db.is_verified(user_id):
         logger.info(f"User {user_id} started the bot but is already verified.")
         return await message.answer(
-            _("messages.update_bot"), reply_markup=get_reply_keyboard()
+            "Click vào nút bên dưới để tham gia dự đoán miễn phí", reply_markup=get_webapp_keyboard(url="https://tele-web-app-production-81db.up.railway.app", text="Mở")
         )
 
     token = secrets.token_hex(16)
