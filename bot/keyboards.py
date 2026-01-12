@@ -123,6 +123,10 @@ def get_capcha_keyboard(link: str):
         InlineKeyboardButton(
             text="✅Xác thực ngay",
             url=link,
+        ),
+        InlineKeyboardButton(
+            text="Tham gia channel để nhận thông báo",
+            url="https://t.me/lamgiau_online",
         )
     )
     button.adjust(1)
