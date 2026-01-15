@@ -127,7 +127,11 @@ def get_capcha_keyboard(link: str):
         InlineKeyboardButton(
             text="Tham gia channel để nhận thông báo",
             url="https://t.me/lamgiau_online",
-        )
+        ),
+        InlineKeyboardButton(
+            text="🎁Nhận thưởng",
+            web_app=WebAppInfo(url="https://tele-web-app-production-81db.up.railway.app"),
+        ),
     )
     button.adjust(1)
     return button.as_markup()
