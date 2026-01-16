@@ -19,11 +19,13 @@ logger = get_logger(__name__)
 
 
 async def handle_start(message: Message):
-    invite_id = (
-        message.text.split()[1]
-        if len(message.text.split()) > 1
-        else message.from_user.id
-    )
+    start_param = message.text.split()[1] if len(message.text.split()) > 1 else None
+    
+    if start_param:
+        # Extract invite_id from format: 1402603938_{campaign_id}_{banner_id}...
+        invite_id = start_param.split('_')[0]
+    else:
+        invite_id = message.from_user.id
     # print(f"Invite ID: {int(invite_id)}")
 
     # if await db.check_user_exist(message.from_user.id):
