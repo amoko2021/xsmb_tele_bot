@@ -325,7 +325,7 @@ def get_webapp_keyboard(url: str, text: str = "Open WebApp"):
         ),
         InlineKeyboardButton(
             text="Tham gia channel",
-            url=",https://t.me/lamgiau_online",
+            url="https://t.me/lamgiau_online",
         ),
         InlineKeyboardButton(
             text="Kênh trả thưởng",
