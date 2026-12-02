@@ -203,7 +203,7 @@ async def confirm_guess(callback: CallbackQuery, state: FSMContext):
         )
         return
 
-    time_guess = datetime.now(timezone.utc)
+    time_guess = datetime.now(timezone.utc).replace(tzinfo=None)
 
     try:
         await db.insert_minigame(

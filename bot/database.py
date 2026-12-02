@@ -81,7 +81,7 @@ class Database:
             CREATE UNIQUE INDEX IF NOT EXISTS unique_guess_per_day
             ON minigame (
                 user_id,
-                DATE(time_guess AT TIME ZONE 'Asia/Ho_Chi_Minh')
+                DATE(time_guess + INTERVAL '7 hours')
             );
             """
             )
@@ -279,7 +279,7 @@ class Database:
             SELECT guess_number
             FROM minigame
             WHERE user_id = $1
-            AND (time_guess AT TIME ZONE 'Asia/Ho_Chi_Minh')::date =
+            AND DATE(time_guess + INTERVAL '7 hours') =
                 (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
             LIMIT 1
             """,
@@ -382,7 +382,7 @@ class Database:
         query = """
             SELECT COUNT(DISTINCT user_id)
             FROM minigame
-            WHERE (time_guess AT TIME ZONE 'Asia/Ho_Chi_Minh')::date =
+            WHERE DATE(time_guess + INTERVAL '7 hours') =
                 (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
         """
         async with self.pool.acquire() as conn:
