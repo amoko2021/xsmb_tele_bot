@@ -120,18 +120,22 @@ def get_results_keyboard(results: dict):
 def get_capcha_keyboard(link: str):
     button = InlineKeyboardBuilder()
     button.add(
+        InlineKeyboardButton(
+            text="✅Xác thực ngay",
+            url=link,
+        ),
         # InlineKeyboardButton(
-        #     text="✅Xác thực ngay",
-        #     url=link,
+        #     text="Tham gia channel để nhận thông báo",
+        #     url="https://t.me/lamgiau_online",
         # ),
-        InlineKeyboardButton(
-            text="Tham gia channel để nhận thông báo",
-            url="https://t.me/lamgiau_online",
-        ),
-        InlineKeyboardButton(
-            text="🎁Nhận thưởng",
-            web_app=WebAppInfo(url="https://tele-web-app-production-81db.up.railway.app"),
-        ),
+        # InlineKeyboardButton(
+        #     text="Kênh trả thưởng",
+        #     url="https://t.me/trathuongonline",
+        # ),
+        # InlineKeyboardButton(
+        #     text="🎁Nhận thưởng",
+        #     web_app=WebAppInfo(url="https://tele-web-app-production-81db.up.railway.app"),
+        # ),
     )
     button.adjust(1)
     return button.as_markup()
@@ -322,7 +326,11 @@ def get_webapp_keyboard(url: str, text: str = "Open WebApp"):
         InlineKeyboardButton(
             text="Tham gia channel",
             url="https://t.me/lamgiau_online",
-        )
+        ),
+        InlineKeyboardButton(
+            text="Kênh trả thưởng",
+            url="https://t.me/trathuongonline",
+        ),
     )
     kb.adjust(1)
     return kb.as_markup()
